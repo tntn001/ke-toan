@@ -12,7 +12,7 @@ namespace KeToan.Api.Controllers;
 [ApiController]
 [Route("api/reports")]
 [Authorize(Policy = Permissions.ViewAccounting)]
-public class ReportsController(LedgerService ledger, AppDbContext db) : ControllerBase
+public class ReportsController(LedgerService ledger, AppDbContext db, FinancialStatementService fs) : ControllerBase
 {
     private static string Range(DateOnly f, DateOnly t) => $"Từ ngày {f:dd/MM/yyyy} đến ngày {t:dd/MM/yyyy}";
 
@@ -59,6 +59,64 @@ public class ReportsController(LedgerService ledger, AppDbContext db) : Controll
             new("Dư Nợ đầu kỳ", r => r.OpeningDebit, true, 16), new("Dư Có đầu kỳ", r => r.OpeningCredit, true, 16),
             new("Phát sinh Nợ", r => r.PeriodDebit, true, 16), new("Phát sinh Có", r => r.PeriodCredit, true, 16),
             new("Dư Nợ cuối kỳ", r => r.ClosingDebit, true, 16), new("Dư Có cuối kỳ", r => r.ClosingCredit, true, 16));
+    }
+
+    /// <summary>Báo cáo kết quả hoạt động kinh doanh (so sánh cùng kỳ năm trước).</summary>
+    [HttpGet("income-statement")]
+    public async Task<IActionResult> IncomeStatement([FromQuery] DateOnly from, [FromQuery] DateOnly to, [FromQuery] bool excel = false, CancellationToken ct = default)
+    {
+        var rows = await fs.IncomeStatementAsync(from, to, ct);
+        if (!excel) return Ok(rows);
+        return ExcelExport.File($"KetQuaKinhDoanh_{from:yyyyMMdd}_{to:yyyyMMdd}.xlsx", "BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH", Range(from, to), rows,
+            new ExcelColumn<StatementRow>("Chỉ tiêu", r => r.Name, Width: 55), new("Mã số", r => r.Code, Width: 8),
+            new("Kỳ này", r => r.Current, true, 18), new("Cùng kỳ năm trước", r => r.Previous, true, 18));
+    }
+
+    /// <summary>Báo cáo tình hình tài chính tại ngày (so sánh với 31/12 năm trước).</summary>
+    [HttpGet("balance-sheet")]
+    public async Task<IActionResult> BalanceSheet([FromQuery] DateOnly at, [FromQuery] bool excel = false, CancellationToken ct = default)
+    {
+        var rows = await fs.BalanceSheetAsync(at, ct);
+        if (!excel) return Ok(rows);
+        return ExcelExport.File($"TinhHinhTaiChinh_{at:yyyyMMdd}.xlsx", "BÁO CÁO TÌNH HÌNH TÀI CHÍNH", $"Tại ngày {at:dd/MM/yyyy}", rows,
+            new ExcelColumn<StatementRow>("Chỉ tiêu", r => (r.Level > 1 ? "    " : "") + r.Name, Width: 55), new("Mã số", r => r.Code, Width: 8),
+            new("Số cuối kỳ", r => r.Current, true, 18), new($"Số đầu năm (31/12/{at.Year - 1})", r => r.Previous, true, 18));
+    }
+
+    /// <summary>Số liệu cho trang tổng quan.</summary>
+    [HttpGet("dashboard")]
+    public async Task<object> Dashboard([FromQuery] DateOnly? at, CancellationToken ct = default)
+    {
+        var d = at ?? DateOnly.FromDateTime(DateTime.Today);
+        var bal = await ledger.NetBalancesAsync(d, ct: ct);
+        decimal Net(string p) => bal.Where(kv => kv.Key.StartsWith(p)).Sum(kv => kv.Value);
+        var monthStart = new DateOnly(d.Year, d.Month, 1);
+        var yearStart = new DateOnly(d.Year, 1, 1);
+        async Task<(decimal rev, decimal exp)> Pl(DateOnly from)
+        {
+            var rows = await fs.IncomeStatementAsync(from, d, ct);
+            decimal V(string code) => rows.First(r => r.Code == code).Current;
+            return (V("10") + V("21") + V("31"), V("11") + V("22") + V("25") + V("26") + V("32") + V("51") + V("52"));
+        }
+        var m = await Pl(monthStart);
+        var y = await Pl(yearStart);
+        var months = new List<object>();
+        for (var i = 5; i >= 0; i--)
+        {
+            var s = monthStart.AddMonths(-i);
+            var rows = await fs.IncomeStatementAsync(s, s.AddMonths(1).AddDays(-1), ct);
+            decimal V(string code) => rows.First(r => r.Code == code).Current;
+            months.Add(new { month = $"{s.Month:D2}/{s.Year}", revenue = V("10") + V("21") + V("31"), profit = V("50") });
+        }
+        var drafts = await db.Vouchers.CountAsync(v => v.Status == VoucherStatus.Draft, ct);
+        var newInvoices = await db.Invoices.CountAsync(i => i.Status == Domain.Invoices.InvoiceStatus.New, ct);
+        return new
+        {
+            at = d, cash = Net("111"), bank = Net("112"),
+            receivable = (await ledger.PartnerSummaryAsync("131", yearStart, d, ct)).Sum(r => r.ClosingDebit),
+            payable = (await ledger.PartnerSummaryAsync("331", yearStart, d, ct)).Sum(r => r.ClosingCredit),
+            monthRevenue = m.rev, monthExpense = m.exp, yearRevenue = y.rev, yearExpense = y.exp, months, drafts, newInvoices,
+        };
     }
 
     /// <summary>Sổ Nhật ký chung.</summary>

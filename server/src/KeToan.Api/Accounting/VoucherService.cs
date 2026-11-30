@@ -67,6 +67,8 @@ public class VoucherService(AppDbContext db, ICurrentUser user, TimeProvider clo
             inv.VoucherId = null;
             inv.Status = Domain.Invoices.InvoiceStatus.New;
         }
+        if (v.SourceType == "Depreciation")
+            db.DepreciationEntries.RemoveRange(db.DepreciationEntries.Where(d => d.VoucherId == v.Id));
         if (v.SourceType == "PayrollRun" && v.SourceId is { } rid && await db.PayrollRuns.FindAsync([rid], ct) is { } run)
         {
             run.VoucherId = null;

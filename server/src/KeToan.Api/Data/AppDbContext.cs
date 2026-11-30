@@ -36,6 +36,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
         ConfigureAccounting(b);
         ConfigureInvoices(b);
         ConfigurePayroll(b);
+        ConfigureAssets(b);
         OnModelCreatingPartial(b);
 
         // Money and FX rates: fixed-point decimals everywhere (never float).

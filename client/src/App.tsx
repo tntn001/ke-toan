@@ -24,6 +24,9 @@ import { PartnerSummaryPage } from './pages/reports/PartnerSummaryPage';
 import { EmployeesPage } from './pages/payroll/EmployeesPage';
 import { LegalParamsPage } from './pages/payroll/LegalParamsPage';
 import { PayrollPage } from './pages/payroll/PayrollPage';
+import { AssetsPage } from './pages/assets/AssetsPage';
+import { VatPage } from './pages/tax/VatPage';
+import { FinancialStatementsPage } from './pages/reports/FinancialStatementsPage';
 
 export function App() {
   const { user, loading } = useAuth();
@@ -41,6 +44,9 @@ export function App() {
         <Route path="bang-luong" element={<PayrollPage />} />
         <Route path="bang-luong/:id" element={<PayrollPage />} />
         <Route path="tham-so-phap-ly" element={<LegalParamsPage />} />
+        <Route path="tai-san" element={<AssetsPage />} />
+        <Route path="thue-gtgt" element={<VatPage />} />
+        <Route path="bao-cao-tai-chinh" element={<FinancialStatementsPage />} />
         <Route path="cong-no" element={<PartnerSummaryPage />} />
         <Route path="so-du-dau-ky" element={<OpeningBalancesPage />} />
         <Route path="bang-can-doi-tai-khoan" element={<TrialBalancePage />} />

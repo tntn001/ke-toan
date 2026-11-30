@@ -121,7 +121,7 @@ export function PurchaseInvoicesPage() {
         <Stack>
           <Text size="sm">{booking?.sellerName}: tiền hàng {fmtMoney(booking?.totalBeforeTax)}, thuế {fmtMoney(booking?.totalTax)}. Phần mềm lập chứng từ mua hàng: Nợ TK dưới đây, Nợ 1331 / Có 331 (theo người bán).</Text>
           <AccountSelect label="TK Nợ (chi phí, tài sản, hàng hóa)" value={book.mainAccount} onChange={(v) => setBook({ ...book, mainAccount: v })} required
-            description="Ví dụ 6427 dịch vụ mua ngoài, 6423 đồ dùng văn phòng, 242 chi phí trả trước, 2112 máy móc" />
+            description="Ví dụ 6427 dịch vụ mua ngoài, 6423 đồ dùng văn phòng, 242 chi phí chờ phân bổ, 211 TSCĐ hữu hình" />
           <DatePickerInput label="Ngày hạch toán" valueFormat="DD/MM/YYYY" value={book.postingDate} onChange={(v) => setBook({ ...book, postingDate: v })} />
           <ProjectSelect label="Dự án" value={book.projectId} onChange={(v) => setBook({ ...book, projectId: v })} />
           <TextInput label="Diễn giải" placeholder="Tự sinh nếu để trống" value={book.description} onChange={(e) => setBook({ ...book, description: e.currentTarget.value })} />

@@ -22,6 +22,9 @@ builder.Services.AddScoped<KeToan.Api.Accounting.LedgerService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.ClosingService>();
 builder.Services.AddScoped<KeToan.Api.Invoices.InvoiceService>();
 builder.Services.AddScoped<KeToan.Api.Payroll.PayrollService>();
+builder.Services.AddScoped<KeToan.Api.Assets.DepreciationService>();
+builder.Services.AddScoped<KeToan.Api.Tax.VatService>();
+builder.Services.AddScoped<KeToan.Api.Accounting.FinancialStatementService>();
 builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(o =>
