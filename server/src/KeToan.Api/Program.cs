@@ -17,6 +17,9 @@ builder.Services.AddDbContext<AppDbContext>((sp, o) =>
                 ?? throw new InvalidOperationException("Thiếu ConnectionStrings__Default"))
      .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<KeToan.Api.Accounting.VoucherService>();
+builder.Services.AddScoped<KeToan.Api.Accounting.LedgerService>();
+builder.Services.AddScoped<KeToan.Api.Accounting.ClosingService>();
 builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(o =>
@@ -43,6 +46,7 @@ if (config.GetValue("Database:MigrateOnStartup", true))
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await Seeder.SeedAsync(scope.ServiceProvider, app.Environment, config, app.Logger);
+    await KeToan.Api.Accounting.AccountSeeder.SeedAsync(db);
 }
 
 app.Run();

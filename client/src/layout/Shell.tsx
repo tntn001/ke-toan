@@ -46,7 +46,7 @@ export function Shell() {
                 {items.map((i) => (
                   <NavLink key={i.to} component={Link} to={i.to} label={i.label} onClick={close}
                     leftSection={i.icon ? <i.icon size={16} /> : undefined}
-                    active={i.to === '/' ? pathname === '/' : pathname.startsWith(i.to)} />
+                    active={pathname === i.to || (i.to !== '/' && pathname.startsWith(i.to + '/'))} />
                 ))}
               </div>
             );

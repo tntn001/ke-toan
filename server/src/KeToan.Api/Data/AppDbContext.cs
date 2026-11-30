@@ -33,14 +33,15 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbCo
             e.Property(x => x.Changes).HasColumnType("jsonb");
         });
 
+        ConfigureAccounting(b);
+        OnModelCreatingPartial(b);
+
         // Money and FX rates: fixed-point decimals everywhere (never float).
         foreach (var p in b.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
                      .Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
         {
             if (p.GetColumnType() is null) p.SetColumnType("numeric(19,4)");
         }
-
-        OnModelCreatingPartial(b);
     }
 
     partial void OnModelCreatingPartial(ModelBuilder b);

@@ -1,4 +1,7 @@
-import { IconDashboard, IconHistory, IconUsers, type Icon } from '@tabler/icons-react';
+import {
+  IconBook, IconBuilding, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
+  IconListTree, IconNotebook, IconScale, IconUsers, IconUsersGroup, IconWallet, type Icon,
+} from '@tabler/icons-react';
 
 export type NavItem = { label: string; to: string; icon?: Icon; perm?: string };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -6,10 +9,36 @@ export type NavGroup = { label: string; items: NavItem[] };
 export const NAV: NavGroup[] = [
   { label: '', items: [{ label: 'Tổng quan', to: '/', icon: IconDashboard }] },
   {
+    label: 'Nghiệp vụ',
+    items: [
+      { label: 'Chứng từ kế toán', to: '/chung-tu', icon: IconFileInvoice, perm: 'accounting.view' },
+      { label: 'Số dư đầu kỳ', to: '/so-du-dau-ky', icon: IconWallet, perm: 'accounting.view' },
+      { label: 'Kỳ kế toán, khóa sổ', to: '/khoa-so', icon: IconCalendarStats, perm: 'accounting.view' },
+    ],
+  },
+  {
+    label: 'Sổ sách',
+    items: [
+      { label: 'Bảng cân đối tài khoản', to: '/bang-can-doi-tai-khoan', icon: IconScale, perm: 'accounting.view' },
+      { label: 'Sổ chi tiết tài khoản', to: '/so-chi-tiet', icon: IconNotebook, perm: 'accounting.view' },
+      { label: 'Sổ Nhật ký chung', to: '/nhat-ky-chung', icon: IconBook, perm: 'accounting.view' },
+    ],
+  },
+  {
+    label: 'Danh mục',
+    items: [
+      { label: 'Hệ thống tài khoản', to: '/tai-khoan', icon: IconListTree, perm: 'accounting.view' },
+      { label: 'Đối tượng', to: '/doi-tuong', icon: IconUsersGroup, perm: 'accounting.view' },
+      { label: 'Dự án / sản phẩm', to: '/du-an', icon: IconFolders, perm: 'accounting.view' },
+    ],
+  },
+  {
     label: 'Hệ thống',
     items: [
+      { label: 'Thông tin đơn vị', to: '/thong-tin-don-vi', icon: IconBuilding },
       { label: 'Người dùng', to: '/nguoi-dung', icon: IconUsers, perm: 'users.manage' },
       { label: 'Nhật ký thao tác', to: '/nhat-ky', icon: IconHistory, perm: 'audit.view' },
+      { label: 'Hướng dẫn sử dụng', to: '/huong-dan', icon: IconListDetails },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import { Center, Loader } from '@mantine/core';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { Shell } from './layout/Shell';
 import { AuditPage } from './pages/AuditPage';
@@ -8,15 +8,38 @@ import { DashboardPage } from './pages/DashboardPage';
 import { HelpPage } from './pages/HelpPage';
 import { LoginPage } from './pages/LoginPage';
 import { UsersPage } from './pages/UsersPage';
+import { AccountsPage } from './pages/catalog/AccountsPage';
+import { PartnersPage } from './pages/catalog/PartnersPage';
+import { ProjectsPage } from './pages/catalog/ProjectsPage';
+import { JournalPage } from './pages/reports/JournalPage';
+import { LedgerPage } from './pages/reports/LedgerPage';
+import { TrialBalancePage } from './pages/reports/TrialBalancePage';
+import { CompanyPage } from './pages/settings/CompanyPage';
+import { PeriodsPage } from './pages/settings/PeriodsPage';
+import { OpeningBalancesPage } from './pages/vouchers/OpeningBalancesPage';
+import { VoucherEditPage } from './pages/vouchers/VoucherEditPage';
+import { VoucherListPage } from './pages/vouchers/VoucherListPage';
 
 export function App() {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <Center mih="100vh"><Loader /></Center>;
   if (!user) return <LoginPage />;
   return (
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<DashboardPage />} />
+        <Route path="chung-tu" element={<VoucherListPage />} />
+        <Route path="chung-tu/:id" element={<VoucherEditPage key={location.pathname} />} />
+        <Route path="so-du-dau-ky" element={<OpeningBalancesPage />} />
+        <Route path="bang-can-doi-tai-khoan" element={<TrialBalancePage />} />
+        <Route path="so-chi-tiet" element={<LedgerPage />} />
+        <Route path="nhat-ky-chung" element={<JournalPage />} />
+        <Route path="khoa-so" element={<PeriodsPage />} />
+        <Route path="tai-khoan" element={<AccountsPage />} />
+        <Route path="doi-tuong" element={<PartnersPage />} />
+        <Route path="du-an" element={<ProjectsPage />} />
+        <Route path="thong-tin-don-vi" element={<CompanyPage />} />
         <Route path="nguoi-dung" element={<UsersPage />} />
         <Route path="nhat-ky" element={<AuditPage />} />
         <Route path="doi-mat-khau" element={<ChangePasswordPage />} />
