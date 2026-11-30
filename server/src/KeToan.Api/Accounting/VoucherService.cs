@@ -23,7 +23,7 @@ public class VoucherService(AppDbContext db, ICurrentUser user, TimeProvider clo
         var v = new Voucher
         {
             Type = input.Type,
-            Number = await NextNumberAsync(input.Type, input.PostingDate.Year, ct),
+            Number = "",
             Description = input.Description?.Trim() ?? "",
             CreatedBy = user.UserId,
             SourceType = input.SourceType,
@@ -31,6 +31,8 @@ public class VoucherService(AppDbContext db, ICurrentUser user, TimeProvider clo
         };
         Apply(v, input);
         await ValidateAsync(v, ct);     // drafts are validated too, so errors surface at entry time
+        // Cấp số sau khi kiểm tra hợp lệ để chứng từ bị từ chối không làm nhảy số.
+        v.Number = await NextNumberAsync(input.Type, input.PostingDate.Year, ct);
         db.Vouchers.Add(v);
         if (input.Post) MarkPosted(v);
         await db.SaveChangesAsync(ct);
@@ -59,6 +61,12 @@ public class VoucherService(AppDbContext db, ICurrentUser user, TimeProvider clo
         if (v.Status == VoucherStatus.Posted)
             throw new DomainException("Không xóa được chứng từ đã ghi sổ. Bỏ ghi sổ trước.", "conflict");
         await EnsureOpenAsync(v.PostingDate, ct);
+        // Chứng từ sinh từ hóa đơn: trả hóa đơn về trạng thái chưa hạch toán.
+        if (v.SourceType == "Invoice" && v.SourceId is { } sid && await db.Invoices.FindAsync([sid], ct) is { } inv)
+        {
+            inv.VoucherId = null;
+            inv.Status = Domain.Invoices.InvoiceStatus.New;
+        }
         db.Vouchers.Remove(v);
         await db.SaveChangesAsync(ct);
     }

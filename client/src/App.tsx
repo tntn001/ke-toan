@@ -19,6 +19,8 @@ import { PeriodsPage } from './pages/settings/PeriodsPage';
 import { OpeningBalancesPage } from './pages/vouchers/OpeningBalancesPage';
 import { VoucherEditPage } from './pages/vouchers/VoucherEditPage';
 import { VoucherListPage } from './pages/vouchers/VoucherListPage';
+import { PurchaseInvoicesPage } from './pages/invoices/PurchaseInvoicesPage';
+import { PartnerSummaryPage } from './pages/reports/PartnerSummaryPage';
 
 export function App() {
   const { user, loading } = useAuth();
@@ -31,6 +33,8 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="chung-tu" element={<VoucherListPage />} />
         <Route path="chung-tu/:id" element={<VoucherEditPage key={location.pathname} />} />
+        <Route path="hoa-don-dau-vao" element={<PurchaseInvoicesPage />} />
+        <Route path="cong-no" element={<PartnerSummaryPage />} />
         <Route path="so-du-dau-ky" element={<OpeningBalancesPage />} />
         <Route path="bang-can-doi-tai-khoan" element={<TrialBalancePage />} />
         <Route path="so-chi-tiet" element={<LedgerPage />} />

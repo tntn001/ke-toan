@@ -20,6 +20,7 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<KeToan.Api.Accounting.VoucherService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.LedgerService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.ClosingService>();
+builder.Services.AddScoped<KeToan.Api.Invoices.InvoiceService>();
 builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(o =>

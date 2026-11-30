@@ -14,6 +14,10 @@ public record LedgerRow(
     string Account, string CounterAccount, decimal Debit, decimal Credit, decimal Balance,
     Guid? PartnerId, string? PartnerName, Guid? ProjectId);
 
+public record PartnerBalanceRow(
+    Guid? PartnerId, string PartnerCode, string PartnerName, string? TaxCode,
+    decimal OpeningDebit, decimal OpeningCredit, decimal PeriodDebit, decimal PeriodCredit, decimal ClosingDebit, decimal ClosingCredit);
+
 public record LedgerResult(string Account, string AccountName, decimal Opening, List<LedgerRow> Rows, decimal TotalDebit, decimal TotalCredit, decimal Closing);
 
 /// <summary>Movement of one account on one side of a line (posted vouchers only).</summary>
@@ -161,5 +165,36 @@ public class LedgerService(AppDbContext db)
                 res[o.Key] = res.GetValueOrDefault(o.Key) + o.Net;
         }
         return res;
+    }
+
+    /// <summary>Tổng hợp công nợ theo đối tượng của một tài khoản (gồm TK con), ví dụ 131, 331, 334, 141.</summary>
+    public async Task<List<PartnerBalanceRow>> PartnerSummaryAsync(string account, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var moves = await Movements(to).Where(m => m.Account.StartsWith(account))
+            .GroupBy(m => m.PartnerId)
+            .Select(g => new
+            {
+                PartnerId = g.Key,
+                Before = g.Where(m => m.Date < from).Sum(m => m.Debit - m.Credit),
+                Dr = g.Where(m => m.Date >= from).Sum(m => m.Debit),
+                Cr = g.Where(m => m.Date >= from).Sum(m => m.Credit),
+            }).ToListAsync(ct);
+        var ob = await db.OpeningBalances.Where(o => o.AccountCode.StartsWith(account)).GroupBy(o => o.PartnerId)
+            .Select(g => new { PartnerId = g.Key, Net = g.Sum(o => o.Debit - o.Credit) }).ToListAsync(ct);
+        var partners = await db.Partners.AsNoTracking().ToDictionaryAsync(p => p.Id, ct);
+
+        var cells = new Dictionary<Guid, (decimal open, decimal dr, decimal cr)>();
+        foreach (var m in moves) { var k = m.PartnerId ?? Guid.Empty; var c = cells.GetValueOrDefault(k); cells[k] = (c.open + m.Before, c.dr + m.Dr, c.cr + m.Cr); }
+        foreach (var o in ob) { var k = o.PartnerId ?? Guid.Empty; var c = cells.GetValueOrDefault(k); cells[k] = (c.open + o.Net, c.dr, c.cr); }
+
+        return cells.Where(c => c.Value.open != 0 || c.Value.dr != 0 || c.Value.cr != 0)
+            .Select(c =>
+            {
+                var p = c.Key == Guid.Empty ? null : partners.GetValueOrDefault(c.Key);
+                var close = c.Value.open + c.Value.dr - c.Value.cr;
+                return new PartnerBalanceRow(p?.Id, p?.Code ?? "", p?.Name ?? "(Không chi tiết đối tượng)", p?.TaxCode,
+                    Math.Max(c.Value.open, 0), Math.Max(-c.Value.open, 0), c.Value.dr, c.Value.cr, Math.Max(close, 0), Math.Max(-close, 0));
+            })
+            .OrderBy(r => r.PartnerCode, StringComparer.Ordinal).ToList();
     }
 }

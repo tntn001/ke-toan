@@ -1,5 +1,5 @@
 import {
-  IconBook, IconBuilding, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
+  IconBook, IconBuilding, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
   IconListTree, IconNotebook, IconScale, IconUsers, IconUsersGroup, IconWallet, type Icon,
 } from '@tabler/icons-react';
 
@@ -12,6 +12,7 @@ export const NAV: NavGroup[] = [
     label: 'Nghiệp vụ',
     items: [
       { label: 'Chứng từ kế toán', to: '/chung-tu', icon: IconFileInvoice, perm: 'accounting.view' },
+      { label: 'Hóa đơn đầu vào', to: '/hoa-don-dau-vao', icon: IconReceipt, perm: 'accounting.view' },
       { label: 'Số dư đầu kỳ', to: '/so-du-dau-ky', icon: IconWallet, perm: 'accounting.view' },
       { label: 'Kỳ kế toán, khóa sổ', to: '/khoa-so', icon: IconCalendarStats, perm: 'accounting.view' },
     ],
@@ -19,6 +20,9 @@ export const NAV: NavGroup[] = [
   {
     label: 'Sổ sách',
     items: [
+      { label: 'Sổ quỹ tiền mặt', to: '/so-chi-tiet?tk=1111', icon: IconCash, perm: 'accounting.view' },
+      { label: 'Sổ tiền gửi ngân hàng', to: '/so-chi-tiet?tk=1121', icon: IconBuildingBank, perm: 'accounting.view' },
+      { label: 'Tổng hợp công nợ', to: '/cong-no', icon: IconUserDollar, perm: 'accounting.view' },
       { label: 'Bảng cân đối tài khoản', to: '/bang-can-doi-tai-khoan', icon: IconScale, perm: 'accounting.view' },
       { label: 'Sổ chi tiết tài khoản', to: '/so-chi-tiet', icon: IconNotebook, perm: 'accounting.view' },
       { label: 'Sổ Nhật ký chung', to: '/nhat-ky-chung', icon: IconBook, perm: 'accounting.view' },

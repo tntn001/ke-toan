@@ -8,7 +8,11 @@ import { NAV } from './nav';
 export function Shell() {
   const [opened, { toggle, close }] = useDisclosure();
   const { user, logout, can } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // Mục đang chọn: khớp cả query trước (Sổ quỹ = /so-chi-tiet?tk=1111), rồi mới khớp theo đường dẫn.
+  const allItems = NAV.flatMap((g) => g.items);
+  const activeTo = allItems.find((i) => i.to.includes('?') && (pathname + search).startsWith(i.to))?.to
+    ?? allItems.find((i) => !i.to.includes('?') && (pathname === i.to || (i.to !== '/' && pathname.startsWith(i.to + '/'))))?.to;
 
   return (
     <AppShell header={{ height: 52 }} navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }} padding="md">
@@ -46,7 +50,7 @@ export function Shell() {
                 {items.map((i) => (
                   <NavLink key={i.to} component={Link} to={i.to} label={i.label} onClick={close}
                     leftSection={i.icon ? <i.icon size={16} /> : undefined}
-                    active={pathname === i.to || (i.to !== '/' && pathname.startsWith(i.to + '/'))} />
+                    active={i.to === activeTo} />
                 ))}
               </div>
             );

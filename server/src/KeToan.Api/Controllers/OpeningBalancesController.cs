@@ -1,4 +1,6 @@
+using ClosedXML.Excel;
 using KeToan.Api.Data;
+using KeToan.Api.Infrastructure;
 using KeToan.Domain.Accounting;
 using KeToan.Domain.Common;
 using KeToan.Domain.Identity;
@@ -50,5 +52,61 @@ public class OpeningBalancesController(AppDbContext db) : ControllerBase
         }));
         await db.SaveChangesAsync(ct);
         return new { totalDebit = totalDr, totalCredit = totalCr, balanced = totalDr == totalCr };
+    }
+
+    private static readonly string[] Cols = ["Số hiệu TK", "Mã đối tượng", "Mã dự án", "Dư Nợ", "Dư Có"];
+
+    /// <summary>File mẫu nhập số dư đầu kỳ.</summary>
+    [HttpGet("template")]
+    [Authorize(Policy = Permissions.ViewAccounting)]
+    public IActionResult Template()
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("SoDuDauKy");
+        for (var i = 0; i < Cols.Length; i++) { ws.Cell(1, i + 1).Value = Cols[i]; ws.Cell(1, i + 1).Style.Font.Bold = true; }
+        ws.Cell(2, 1).Value = "1121"; ws.Cell(2, 4).Value = 150000000;
+        ws.Cell(3, 1).Value = "131"; ws.Cell(3, 2).Value = "KH01"; ws.Cell(3, 4).Value = 20000000;
+        ws.Cell(4, 1).Value = "4111"; ws.Cell(4, 5).Value = 170000000;
+        ws.Column(1).Width = 12; ws.Column(2).Width = 16; ws.Column(3).Width = 14; ws.Columns(4, 5).Width = 18;
+        ws.Range("D2:E1000").Style.NumberFormat.Format = "#,##0";
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        return File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "MauSoDuDauKy.xlsx");
+    }
+
+    /// <summary>Đọc file Excel số dư đầu kỳ, trả về các dòng đã đối chiếu mã (chưa lưu). Lỗi theo từng dòng.</summary>
+    [HttpPost("parse-excel")]
+    [Authorize(Policy = Permissions.EditAccounting)]
+    public async Task<object> ParseExcel(IFormFile file, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        var sheet = ExcelImport.Read(stream, "Số hiệu TK", "Dư Nợ", "Dư Có");
+        var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Code, ct);
+        var partners = await db.Partners.AsNoTracking().ToDictionaryAsync(p => p.Code, p => p.Id, ct);
+        var projects = await db.Projects.AsNoTracking().ToDictionaryAsync(p => p.Code, p => p.Id, ct);
+        var rows = new List<object>();
+        var errors = new List<string>();
+        foreach (var (no, c) in sheet.Rows)
+        {
+            try
+            {
+                var code = c.Get("Số hiệu TK");
+                if (!accounts.TryGetValue(code, out var a)) throw new DomainException($"Dòng {no}: TK \"{code}\" không tồn tại.");
+                if (a.HasChildren) throw new DomainException($"Dòng {no}: TK {code} có TK chi tiết, nhập vào TK chi tiết.");
+                var pc = c.Get("Mã đối tượng").ToUpperInvariant();
+                Guid? pid = null;
+                if (pc.Length > 0) pid = partners.TryGetValue(pc, out var x) ? x : throw new DomainException($"Dòng {no}: mã đối tượng {pc} chưa có trong danh mục.");
+                if (a.TrackPartner && pid is null) throw new DomainException($"Dòng {no}: TK {code} cần mã đối tượng.");
+                var jc = c.Get("Mã dự án");
+                Guid? jid = null;
+                if (jc.Length > 0) jid = projects.TryGetValue(jc, out var y) ? y : throw new DomainException($"Dòng {no}: mã dự án {jc} chưa có trong danh mục.");
+                var dr = ExcelImport.Money(c.Get("Dư Nợ"), no, "Dư Nợ");
+                var cr = ExcelImport.Money(c.Get("Dư Có"), no, "Dư Có");
+                if (dr < 0 || cr < 0) throw new DomainException($"Dòng {no}: số dư không được âm.");
+                rows.Add(new { accountCode = code, partnerId = pid, projectId = jid, debit = dr, credit = cr });
+            }
+            catch (DomainException e) { errors.Add(e.Message); }
+        }
+        return new { rows, errors };
     }
 }

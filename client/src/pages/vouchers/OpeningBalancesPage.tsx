@@ -1,8 +1,8 @@
-import { ActionIcon, Alert, Button, Group, Table, Text } from '@mantine/core';
-import { IconPlus, IconTrash } from '@tabler/icons-react';
+import { ActionIcon, Alert, Button, FileButton, Group, List, Table, Text } from '@mantine/core';
+import { IconDownload, IconPlus, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { api } from '../../api/client';
+import { api, download } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { AccountSelect, MoneyInput, PartnerSelect, ProjectSelect } from '../../components/Pickers';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -30,11 +30,28 @@ export function OpeningBalancesPage() {
     method: 'PUT',
     json: rows.filter((r) => r.accountCode).map((r) => ({ accountCode: r.accountCode, partnerId: r.partnerId, projectId: r.projectId, debit: Number(r.debit) || 0, credit: Number(r.credit) || 0 })),
   }), { invalidate: [['opening-balances'], ['trial-balance']] });
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const parse = useSave(async (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api<{ rows: Row[]; errors: string[] }>('/api/opening-balances/parse-excel', { method: 'POST', body: fd });
+  }, { success: false, onSuccess: (r) => { setRows(r.rows.length ? r.rows : rows); setImportErrors(r.errors); } });
 
   return (
     <>
       <ScreenHeader title="Số dư đầu kỳ" screenId="opening-balances" help="so-du-dau-ky"
-        actions={editable && <Button onClick={() => save.mutate()} loading={save.isPending}>Lưu</Button>} />
+        actions={editable && <>
+          <Button variant="subtle" leftSection={<IconDownload size={16} />} onClick={() => void download('/api/opening-balances/template', 'MauSoDuDauKy.xlsx')}>File mẫu</Button>
+          <FileButton accept=".xlsx" onChange={(f) => f && parse.mutate(f)}>
+            {(props) => <Button variant="light" leftSection={<IconUpload size={16} />} loading={parse.isPending} {...props}>Nhập từ Excel</Button>}
+          </FileButton>
+          <Button onClick={() => save.mutate()} loading={save.isPending}>Lưu</Button>
+        </>} />
+      {importErrors.length > 0 && (
+        <Alert color="red" variant="light" mb="md" title={`${importErrors.length} dòng lỗi không được đưa vào (các dòng hợp lệ đã thay vào bảng, bấm Lưu để ghi)`} withCloseButton onClose={() => setImportErrors([])}>
+          <List size="sm">{importErrors.map((e, i) => <List.Item key={i}>{e}</List.Item>)}</List>
+        </Alert>
+      )}
       <Text mb="sm">Số dư tại ngày bắt đầu sử dụng phần mềm: <b>{fmtDate(settings?.startDate)}</b> (đổi ở Thông tin đơn vị). Chỉ nhập TK loại 1–4, vào TK chi tiết; TK công nợ nhập theo từng đối tượng.</Text>
       <Table.ScrollContainer minWidth={900}>
         <Table withTableBorder withColumnBorders verticalSpacing={4}>
@@ -63,7 +80,7 @@ export function OpeningBalancesPage() {
         </Table>
       </Table.ScrollContainer>
       {dr !== cr && <Alert mt="md" color="orange" variant="light">Tổng dư Nợ và dư Có lệch {fmtMoney(Math.abs(dr - cr))}. Vẫn lưu được, nhưng bảng cân đối tài khoản sẽ không cân cho đến khi sửa.</Alert>}
-      <Group mt="xs"><Text size="xs" c="dimmed">Nhập số dư từ file Excel sẽ có ở bản sau.</Text></Group>
+      <Group mt="xs"><Text size="xs" c="dimmed">Nhập từ Excel thay toàn bộ bảng bằng các dòng trong file; dữ liệu chỉ được ghi khi bấm Lưu.</Text></Group>
     </>
   );
 }

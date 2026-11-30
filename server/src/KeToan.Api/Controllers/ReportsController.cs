@@ -45,6 +45,22 @@ public class ReportsController(LedgerService ledger, AppDbContext db) : Controll
             new("Phát sinh Nợ", x => x.Debit, true, 16), new("Phát sinh Có", x => x.Credit, true, 16), new("Số dư (Nợ − Có)", x => x.Balance, true, 16));
     }
 
+    /// <summary>Tổng hợp công nợ theo đối tượng.</summary>
+    [HttpGet("partner-summary")]
+    public async Task<IActionResult> PartnerSummary([FromQuery] string account, [FromQuery] DateOnly from, [FromQuery] DateOnly to, [FromQuery] bool excel = false, CancellationToken ct = default)
+    {
+        var acc = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Code == account, ct)
+                  ?? throw new Domain.Common.DomainException("Tài khoản không tồn tại.", "not_found");
+        var rows = await ledger.PartnerSummaryAsync(account, from, to, ct);
+        if (!excel) return Ok(rows);
+        return ExcelExport.File($"TongHopCongNo_{account}_{from:yyyyMMdd}_{to:yyyyMMdd}.xlsx", $"TỔNG HỢP CÔNG NỢ TÀI KHOẢN {acc.Code} - {acc.Name}", Range(from, to), rows,
+            new ExcelColumn<PartnerBalanceRow>("Mã đối tượng", r => r.PartnerCode, Width: 14), new("Tên đối tượng", r => r.PartnerName, Width: 40),
+            new("Mã số thuế", r => r.TaxCode, Width: 14),
+            new("Dư Nợ đầu kỳ", r => r.OpeningDebit, true, 16), new("Dư Có đầu kỳ", r => r.OpeningCredit, true, 16),
+            new("Phát sinh Nợ", r => r.PeriodDebit, true, 16), new("Phát sinh Có", r => r.PeriodCredit, true, 16),
+            new("Dư Nợ cuối kỳ", r => r.ClosingDebit, true, 16), new("Dư Có cuối kỳ", r => r.ClosingCredit, true, 16));
+    }
+
     /// <summary>Sổ Nhật ký chung.</summary>
     [HttpGet("journal")]
     public async Task<IActionResult> Journal([FromQuery] DateOnly from, [FromQuery] DateOnly to, [FromQuery] bool excel = false, CancellationToken ct = default)
