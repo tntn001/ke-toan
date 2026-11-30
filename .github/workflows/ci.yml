@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ketoan
+          POSTGRES_PASSWORD: ketoan_ci
+          POSTGRES_DB: ketoan
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ketoan" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Test
+        working-directory: server
+        env:
+          KETOAN_TEST_PG: Host=localhost;Username=ketoan;Password=ketoan_ci
+        run: dotnet test --verbosity normal
+
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: client/package-lock.json }
+      - working-directory: client
+        run: |
+          npm ci
+          npm run build
+          npm test --if-present
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f deploy/Dockerfile -t ketoan:ci .

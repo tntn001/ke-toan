@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+# Node
+node_modules/
+client/dist/
+# Built client copied into the API for single-origin serving
+server/src/KeToan.Api/wwwroot/*
+!server/src/KeToan.Api/wwwroot/.gitkeep
+# Secrets / local config
+.env
+*.local.json
+deploy/.env
+# Runtime data
+data/
+backups/
+storage/
+# Tauri
+desktop/src-tauri/target/
+# OS/IDE
+.DS_Store
+.vs/
+.idea/
+.vscode/

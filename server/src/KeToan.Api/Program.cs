@@ -1,0 +1,50 @@
+using System.Text.Json.Serialization;
+using KeToan.Api.Auth;
+using KeToan.Api.Data;
+using KeToan.Api.Infrastructure;
+using KeToan.Domain.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddAppAuth(config);
+builder.Services.AddScoped<AuditInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) =>
+    o.UseNpgsql(config.GetConnectionString("Default")
+                ?? throw new InvalidOperationException("Thiếu ConnectionStrings__Default"))
+     .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddExceptionHandler<ErrorHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.AddControllers().AddJsonOptions(o =>
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+var origins = config.GetSection("Cors:Origins").Get<string[]>() ?? [];
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseDefaultFiles();
+app.UseStaticFiles();   // production: the built web client is served from wwwroot
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.MapFallbackToFile("index.html").AllowAnonymous();
+
+if (config.GetValue("Database:MigrateOnStartup", true))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    await Seeder.SeedAsync(scope.ServiceProvider, app.Environment, config, app.Logger);
+}
+
+app.Run();
+
+public partial class Program;
