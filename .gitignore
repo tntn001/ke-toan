@@ -14,7 +14,7 @@ server/src/KeToan.Api/wwwroot/*
 *.local.json
 deploy/.env
 # Runtime data
-data/
+/data/
 backups/
 storage/
 # Tauri
