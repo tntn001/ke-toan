@@ -1,5 +1,5 @@
 import {
-  IconBook, IconBuilding, IconDeviceDesktop, IconReceiptTax, IconReportMoney, IconCalculator, IconGavel, IconId, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
+  IconBook, IconBuilding, IconFileExport, IconScan, IconLicense, IconDeviceDesktop, IconReceiptTax, IconReportMoney, IconCalculator, IconGavel, IconId, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
   IconListTree, IconNotebook, IconScale, IconUsers, IconUsersGroup, IconWallet, type Icon,
 } from '@tabler/icons-react';
 
@@ -13,6 +13,8 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Chứng từ kế toán', to: '/chung-tu', icon: IconFileInvoice, perm: 'accounting.view' },
       { label: 'Hóa đơn đầu vào', to: '/hoa-don-dau-vao', icon: IconReceipt, perm: 'accounting.view' },
+      { label: 'Hóa đơn bán ra', to: '/hoa-don-ban-ra', icon: IconFileExport, perm: 'accounting.view' },
+      { label: 'Nhận dạng chứng từ (OCR)', to: '/nhan-dang-chung-tu', icon: IconScan, perm: 'accounting.edit' },
       { label: 'TSCĐ, chi phí trả trước', to: '/tai-san', icon: IconDeviceDesktop, perm: 'accounting.view' },
       { label: 'Thuế GTGT theo quý', to: '/thue-gtgt', icon: IconReceiptTax, perm: 'accounting.view' },
       { label: 'Số dư đầu kỳ', to: '/so-du-dau-ky', icon: IconWallet, perm: 'accounting.view' },
@@ -53,6 +55,7 @@ export const NAV: NavGroup[] = [
       { label: 'Thông tin đơn vị', to: '/thong-tin-don-vi', icon: IconBuilding },
       { label: 'Người dùng', to: '/nguoi-dung', icon: IconUsers, perm: 'users.manage' },
       { label: 'Nhật ký thao tác', to: '/nhat-ky', icon: IconHistory, perm: 'audit.view' },
+      { label: 'Văn bản pháp luật', to: '/van-ban-phap-luat', icon: IconLicense },
       { label: 'Hướng dẫn sử dụng', to: '/huong-dan', icon: IconListDetails },
     ],
   },

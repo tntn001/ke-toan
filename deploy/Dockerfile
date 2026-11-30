@@ -15,7 +15,7 @@ RUN dotnet publish src/KeToan.Api -c Release -o /out
 
 # Runtime: API serves the web client from wwwroot. Tesseract (vie) for local OCR.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie postgresql-client \
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie poppler-utils postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=api /out ./

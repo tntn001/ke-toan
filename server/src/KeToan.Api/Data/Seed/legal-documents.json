@@ -1,0 +1,32 @@
+[
+  { "number": "88/2015/QH13", "title": "Luật Kế toán", "field": "Kế toán", "from": "2017-01-01", "verified": true, "note": "Đã được sửa đổi, bổ sung bởi các luật sau; tra cứu bản hợp nhất mới nhất." },
+  { "number": "99/2025/TT-BTC", "title": "Thông tư hướng dẫn chế độ kế toán doanh nghiệp", "field": "Kế toán", "from": "2026-01-01", "verified": true, "note": "Chế độ kế toán công ty đang áp dụng (thay Thông tư 200/2014)." },
+  { "number": "45/2013/TT-BTC", "title": "Thông tư hướng dẫn chế độ quản lý, sử dụng và trích khấu hao tài sản cố định", "field": "Kế toán", "from": "2013-06-10", "verified": false, "note": "Đã sửa đổi bởi các thông tư sau; cần kiểm tra còn hiệu lực hay đã có văn bản thay thế." },
+
+  { "number": "48/2024/QH15", "title": "Luật Thuế giá trị gia tăng", "field": "Thuế GTGT", "from": "2025-07-01", "verified": true },
+  { "number": "181/2025/NĐ-CP", "title": "Nghị định quy định chi tiết Luật Thuế giá trị gia tăng", "field": "Thuế GTGT", "from": "2025-07-01", "verified": false, "note": "Đã được sửa đổi bởi Nghị định 359/2025/NĐ-CP." },
+  { "number": "359/2025/NĐ-CP", "title": "Nghị định sửa đổi, bổ sung Nghị định 181/2025/NĐ-CP", "field": "Thuế GTGT", "verified": false },
+
+  { "number": "123/2020/NĐ-CP", "title": "Nghị định quy định về hóa đơn, chứng từ", "field": "Hóa đơn", "from": "2022-07-01", "verified": true, "note": "Bắt buộc áp dụng hóa đơn điện tử từ 01/7/2022. Sửa đổi bởi Nghị định 70/2025/NĐ-CP." },
+  { "number": "70/2025/NĐ-CP", "title": "Nghị định sửa đổi, bổ sung Nghị định 123/2020/NĐ-CP về hóa đơn, chứng từ", "field": "Hóa đơn", "from": "2025-06-01", "verified": false },
+  { "number": "32/2025/TT-BTC", "title": "Thông tư hướng dẫn thực hiện Luật Quản lý thuế về hóa đơn, chứng từ", "field": "Hóa đơn", "from": "2025-06-01", "verified": true, "url": "https://thuvienphapluat.vn/van-ban/thue-phi-le-phi/thong-tu-32-2025-tt-btc-huong-dan-thuc-hien-luat-quan-ly-thue-ve-hoa-don-chung-tu-659105.aspx", "note": "Thay thế Thông tư 78/2021/TT-BTC." },
+  { "number": "1450/QĐ-TCT", "title": "Quyết định về thành phần chứa dữ liệu nghiệp vụ hóa đơn điện tử (định dạng XML)", "field": "Hóa đơn", "verified": false, "note": "Phần mềm đọc file XML hóa đơn theo cấu trúc này." },
+
+  { "number": "38/2019/QH14", "title": "Luật Quản lý thuế", "field": "Quản lý thuế", "from": "2020-07-01", "to": "2026-07-01", "verified": true, "note": "Hết hiệu lực từ 01/7/2026, thay bằng Luật 108/2025/QH15." },
+  { "number": "108/2025/QH15", "title": "Luật Quản lý thuế (2025)", "field": "Quản lý thuế", "from": "2026-07-01", "verified": true, "note": "Một số quy định áp dụng từ 01/01/2026." },
+
+  { "number": "67/2025/QH15", "title": "Luật Thuế thu nhập doanh nghiệp", "field": "Thuế TNDN", "from": "2025-10-01", "verified": true },
+  { "number": "320/2025/NĐ-CP", "title": "Nghị định hướng dẫn thi hành Luật Thuế thu nhập doanh nghiệp", "field": "Thuế TNDN", "verified": false },
+  { "number": "20/2026/TT-BTC", "title": "Thông tư quy định chi tiết Luật Thuế thu nhập doanh nghiệp", "field": "Thuế TNDN", "verified": false, "url": "https://luatvietnam.vn/thue/thong-tu-20-2026-tt-btc-quy-dinh-chi-tiet-luat-thue-thu-nhap-doanh-nghiep-428454-d1.html" },
+
+  { "number": "109/2025/QH15", "title": "Luật Thuế thu nhập cá nhân (2025)", "field": "Thuế TNCN", "verified": false, "note": "Biểu thuế 5 bậc đang dùng trong bảng lương lấy theo luật này (chưa kiểm chứng văn bản gốc)." },
+  { "number": "110/2025/UBTVQH15", "title": "Nghị quyết điều chỉnh mức giảm trừ gia cảnh", "field": "Thuế TNCN", "from": "2026-01-01", "verified": false, "note": "Giảm trừ bản thân 15,5 triệu, người phụ thuộc 6,2 triệu (chưa kiểm chứng văn bản gốc)." },
+  { "number": "111/2013/TT-BTC", "title": "Thông tư hướng dẫn Luật Thuế thu nhập cá nhân", "field": "Thuế TNCN", "verified": false, "note": "Căn cứ khấu trừ 10% với thu nhập từ 2 triệu đồng; cần kiểm tra theo hướng dẫn luật mới." },
+
+  { "number": "45/2019/QH14", "title": "Bộ luật Lao động", "field": "Lao động, BHXH", "from": "2021-01-01", "verified": true },
+  { "number": "41/2024/QH15", "title": "Luật Bảo hiểm xã hội", "field": "Lao động, BHXH", "from": "2025-07-01", "verified": true },
+  { "number": "74/2025/QH15", "title": "Luật Việc làm (bảo hiểm thất nghiệp)", "field": "Lao động, BHXH", "verified": false, "url": "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Luat-Viec-lam-2025-so-74-2025-QH15-530912.aspx" },
+  { "number": "293/2025/NĐ-CP", "title": "Nghị định quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động", "field": "Lao động, BHXH", "from": "2026-01-01", "verified": true, "note": "Vùng I: 5.310.000 đồng/tháng." },
+  { "number": "73/2024/NĐ-CP", "title": "Nghị định quy định mức lương cơ sở", "field": "Lao động, BHXH", "from": "2024-07-01", "to": "2026-07-01", "verified": true, "note": "Lương cơ sở 2.340.000 đồng." },
+  { "number": "161/2026/NĐ-CP", "title": "Nghị định quy định mức lương cơ sở", "field": "Lao động, BHXH", "from": "2026-07-01", "verified": true, "note": "Lương cơ sở 2.530.000 đồng." }
+]

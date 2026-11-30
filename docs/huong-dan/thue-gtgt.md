@@ -18,4 +18,4 @@ Khoản thuế nhập tay không có hóa đơn tương ứng sẽ không khớp
 3. Bấm **Lập bút toán khấu trừ**: phần mềm ghi Nợ 33311 / Có 1331 (rồi 1332) bằng số nhỏ hơn giữa thuế đầu ra và thuế được khấu trừ, ngày hạch toán là ngày cuối quý.
 4. Lập tờ khai trên eTax theo các chỉ tiêu trên màn hình. Khi nộp tiền: Nợ 33311 / Có 1121.
 
-Hạn nộp tờ khai và nộp thuế quý: ngày cuối cùng của tháng đầu quý sau (Luật Quản lý thuế 38/2019/QH14, Điều 44). Mã chỉ tiêu trên màn hình theo mẫu 01/GTGT ban hành kèm TT 80/2021/TT-BTC; kiểm tra lại với mẫu hiện hành trước khi nộp.
+Hạn nộp tờ khai quý theo Luật Quản lý thuế 38/2019/QH14 là ngày cuối cùng của tháng đầu quý sau. Từ 01/7/2026 Luật Quản lý thuế 108/2025/QH15 thay thế luật này; hạn nộp theo luật mới chưa được kiểm chứng trong phần mềm, cần đối chiếu (xem màn hình **Văn bản pháp luật**). Mã chỉ tiêu trên màn hình theo mẫu 01/GTGT ban hành kèm TT 80/2021/TT-BTC; kiểm tra lại với mẫu hiện hành trước khi nộp.

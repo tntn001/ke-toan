@@ -7,11 +7,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KeToan.Api.Invoices;
 
+public record ManualInvoiceLine(string? Name, decimal Amount, string VatRate, decimal VatAmount);
+public record ManualInvoiceInput(string? TemplateCode, string? Series, string Number, DateOnly IssueDate, string SellerTaxCode, string? SellerName,
+    string? BuyerTaxCode, List<ManualInvoiceLine> Lines, string? FileName);
+
 public record ImportResult(string FileName, bool Ok, Guid? InvoiceId, string Message, List<string> Warnings);
 
 public record BookInvoiceInput(
     DateOnly? PostingDate, string MainAccount, string? CounterAccount, string? VatAccount,
-    Guid? ProjectId, string? Description, bool Post = false);
+    Guid? ProjectId, string? Description, bool Post = false, Guid? PartnerId = null);
 
 /// <summary>Nhập hóa đơn điện tử từ XML và lập chứng từ hạch toán.</summary>
 public class InvoiceService(AppDbContext db, VoucherService vouchers)
@@ -25,6 +29,44 @@ public class InvoiceService(AppDbContext db, VoucherService vouchers)
         inv.Direction = direction;
         inv.FileName = fileName;
         inv.RawXml = xml;
+        return await SaveAsync(inv, fileName, checkTaxAuthorityCode: true, ct);
+    }
+
+    /// <summary>Hóa đơn nhập tay (thường từ kết quả OCR bản in/bản scan). Không có file XML gốc.</summary>
+    public async Task<ImportResult> CreateManualAsync(ManualInvoiceInput i, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(i.Number) || string.IsNullOrWhiteSpace(i.SellerTaxCode))
+            throw new DomainException("Nhập số hóa đơn và MST người bán.");
+        if (i.Lines.Count == 0 || i.Lines.Any(l => string.IsNullOrWhiteSpace(l.VatRate)))
+            throw new DomainException("Nhập ít nhất một dòng tiền hàng có thuế suất.");
+        var inv = new Invoice
+        {
+            Direction = InvoiceDirection.Purchase,
+            TemplateCode = string.IsNullOrWhiteSpace(i.TemplateCode) ? null : i.TemplateCode.Trim(),
+            Series = i.Series?.Trim().ToUpperInvariant() ?? "",
+            Number = i.Number.Trim().TrimStart('0') is { Length: > 0 } n ? n : "0",
+            IssueDate = i.IssueDate,
+            SellerTaxCode = i.SellerTaxCode.Trim(),
+            SellerName = i.SellerName?.Trim() ?? "",
+            BuyerTaxCode = string.IsNullOrWhiteSpace(i.BuyerTaxCode) ? null : i.BuyerTaxCode.Trim(),
+            FileName = i.FileName,
+            Lines = i.Lines.Select((l, k) => new InvoiceLine
+            {
+                LineNo = k + 1, Name = string.IsNullOrWhiteSpace(l.Name) ? "Hàng hóa, dịch vụ" : l.Name.Trim(),
+                Amount = PostingRules.RoundVnd(l.Amount), VatRate = EInvoiceXml.NormalizeRate(l.VatRate), VatAmount = PostingRules.RoundVnd(l.VatAmount),
+            }).ToList(),
+        };
+        inv.TotalBeforeTax = inv.Lines.Sum(l => l.Amount);
+        inv.TotalTax = inv.Lines.Sum(l => l.VatAmount);
+        inv.TotalAmount = inv.TotalBeforeTax + inv.TotalTax;
+        var r = await SaveAsync(inv, i.FileName ?? "", checkTaxAuthorityCode: false, ct, "Nhập tay từ bản in/bản scan.");
+        if (!r.Ok) throw new DomainException(r.Message, "conflict");
+        return r;
+    }
+
+    private async Task<ImportResult> SaveAsync(Invoice inv, string fileName, bool checkTaxAuthorityCode, CancellationToken ct, string? prefixNote = null)
+    {
+        var direction = inv.Direction;
         var warnings = new List<string>();
         var company = await db.CompanySettings.AsNoTracking().FirstAsync(ct);
 
@@ -35,7 +77,7 @@ public class InvoiceService(AppDbContext db, VoucherService vouchers)
         var ownTax = direction == InvoiceDirection.Purchase ? inv.BuyerTaxCode : inv.SellerTaxCode;
         if (!string.IsNullOrEmpty(company.TaxCode) && ownTax != company.TaxCode)
             warnings.Add($"MST {(direction == InvoiceDirection.Purchase ? "người mua" : "người bán")} trên hóa đơn ({ownTax ?? "trống"}) khác MST công ty ({company.TaxCode}).");
-        if (string.IsNullOrEmpty(inv.TaxAuthorityCode))
+        if (checkTaxAuthorityCode && string.IsNullOrEmpty(inv.TaxAuthorityCode))
             warnings.Add("Hóa đơn không có mã của cơ quan thuế (MCCQT). Kiểm tra lại trên hoadondientu.gdt.gov.vn nếu là hóa đơn có mã.");
         var sumLines = inv.Lines.Sum(l => l.Amount);
         if (Math.Abs(sumLines - inv.TotalBeforeTax) >= 1)
@@ -44,7 +86,8 @@ public class InvoiceService(AppDbContext db, VoucherService vouchers)
         var counterTax = direction == InvoiceDirection.Purchase ? inv.SellerTaxCode : inv.BuyerTaxCode;
         if (!string.IsNullOrEmpty(counterTax))
             inv.PartnerId = await db.Partners.Where(p => p.TaxCode == counterTax).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(ct);
-        if (warnings.Count > 0) inv.Note = string.Join(" ", warnings);
+        var notes = (prefixNote is null ? [] : new List<string> { prefixNote }).Concat(warnings).ToList();
+        if (notes.Count > 0) inv.Note = string.Join(" ", notes);
 
         db.Invoices.Add(inv);
         await db.SaveChangesAsync(ct);
@@ -66,7 +109,10 @@ public class InvoiceService(AppDbContext db, VoucherService vouchers)
         var purchase = inv.Direction == InvoiceDirection.Purchase;
         // Tạo đối tượng và chứng từ trong một giao dịch: lỗi ghi sổ (ví dụ kỳ đã khóa) không để lại đối tượng thừa.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var partnerId = inv.PartnerId ?? await EnsurePartnerAsync(inv, ct);
+        var partnerId = input.PartnerId ?? inv.PartnerId ?? await EnsurePartnerAsync(inv, ct);
+        var partner = await db.Partners.FindAsync([partnerId], ct) ?? throw new DomainException("Không tìm thấy đối tượng.");
+        // Cùng một MST có thể vừa là nhà cung cấp vừa là khách hàng.
+        partner.Kinds |= purchase ? PartnerKind.Supplier : PartnerKind.Customer;
         var counter = input.CounterAccount ?? (purchase ? "331" : "131");
         var vatAcc = input.VatAccount ?? (purchase ? "1331" : "33311");
         var rate = inv.Currency == "VND" ? 1m : inv.ExchangeRate;

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, download } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
-import { AccountSelect, ProjectSelect } from '../../components/Pickers';
+import { AccountSelect, PartnerSelect, ProjectSelect } from '../../components/Pickers';
 import { ReportToolbar, monthRange } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useSave } from '../../hooks/useSave';
@@ -14,7 +14,7 @@ import { fmtDate, fmtMoney, fmtNumber, isoDate } from '../../lib/format';
 
 type Row = {
   id: string; templateCode: string | null; series: string; number: string; issueDate: string; sellerTaxCode: string; sellerName: string;
-  buyerTaxCode: string | null; currency: string; totalBeforeTax: number; totalTax: number; totalAmount: number;
+  buyerTaxCode: string | null; buyerName: string | null; currency: string; totalBeforeTax: number; totalTax: number; totalAmount: number;
   status: 'New' | 'Booked' | 'Excluded'; voucherId: string | null; voucherNumber: string | null; note: string | null;
 };
 type Detail = Row & {
@@ -30,7 +30,28 @@ const STATUS: Record<Row['status'], { label: string; color: string }> = {
   Excluded: { label: 'Không hạch toán', color: 'gray' },
 };
 
-export function PurchaseInvoicesPage() {
+const CFG = {
+  Purchase: {
+    title: 'Hóa đơn đầu vào', screenId: 'purchase-invoices', help: 'hoa-don-dau-vao', party: 'Người bán', mainAccount: '6427',
+    empty: 'Chưa có hóa đơn trong kỳ. Tải file XML từ email nhà cung cấp hoặc từ hoadondientu.gdt.gov.vn rồi bấm "Nhập file XML".',
+    bookText: 'Phần mềm lập chứng từ mua hàng: Nợ TK dưới đây, Nợ 1331 / Có 331 (theo người bán).',
+    accountLabel: 'TK Nợ (chi phí, tài sản, hàng hóa)', accountHint: 'Ví dụ 6427 dịch vụ mua ngoài, 6423 đồ dùng văn phòng, 242 chi phí chờ phân bổ, 211 TSCĐ hữu hình',
+  },
+  Sale: {
+    title: 'Hóa đơn bán ra', screenId: 'sales-invoices', help: 'hoa-don-ban-ra', party: 'Người mua', mainAccount: '5111',
+    empty: 'Chưa có hóa đơn trong kỳ. Sau khi lập và ký hóa đơn trên BKAV eHoadon, tải file XML về rồi bấm "Nhập file XML".',
+    bookText: 'Phần mềm lập chứng từ bán hàng: Nợ 131 (theo người mua) / Có TK doanh thu dưới đây, Có 33311.',
+    accountLabel: 'TK Có (doanh thu)', accountHint: '5111 dịch vụ (hình ảnh, gia công phần mềm), 5112 bán hàng trong ứng dụng, 5113 quảng cáo, 5118 khác',
+  },
+} as const;
+
+export const PurchaseInvoicesPage = () => <InvoicesPage direction="Purchase" key="Purchase" />;
+export const SalesInvoicesPage = () => <InvoicesPage direction="Sale" key="Sale" />;
+
+function InvoicesPage({ direction }: { direction: 'Purchase' | 'Sale' }) {
+  const cfg = CFG[direction];
+  const sale = direction === 'Sale';
+  const party = (r: Row) => (sale ? { name: r.buyerName ?? '', tax: r.buyerTaxCode ?? '' } : { name: r.sellerName, tax: r.sellerTaxCode });
   const { can } = useAuth();
   const [range, setRange] = useState(monthRange());
   const [status, setStatus] = useState<string | null>(null);
@@ -38,9 +59,9 @@ export function PurchaseInvoicesPage() {
   const [results, setResults] = useState<ImportResult[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [booking, setBooking] = useState<Row | null>(null);
-  const [book, setBook] = useState({ mainAccount: '6427' as string | null, postingDate: null as string | null, projectId: null as string | null, description: '', post: true });
+  const [book, setBook] = useState({ mainAccount: cfg.mainAccount as string | null, postingDate: null as string | null, projectId: null as string | null, partnerId: null as string | null, description: '', post: true });
 
-  const params = new URLSearchParams({ direction: 'Purchase', from: isoDate(range.from)!, to: isoDate(range.to)! });
+  const params = new URLSearchParams({ direction, from: isoDate(range.from)!, to: isoDate(range.to)! });
   if (status) params.set('status', status);
   if (q.trim()) params.set('q', q.trim());
   const { data = [] } = useQuery({ queryKey: ['invoices', params.toString()], queryFn: () => api<Row[]>(`/api/invoices?${params}`) });
@@ -50,7 +71,7 @@ export function PurchaseInvoicesPage() {
   const upload = useSave(async (files: File[]) => {
     const fd = new FormData();
     files.forEach((f) => fd.append('files', f));
-    return api<ImportResult[]>('/api/invoices/import?direction=Purchase', { method: 'POST', body: fd });
+    return api<ImportResult[]>(`/api/invoices/import?direction=${direction}`, { method: 'POST', body: fd });
   }, { invalidate: inv, success: false, onSuccess: setResults });
   const doBook = useSave(() => api<{ id: string; number: string }>(`/api/invoices/${booking!.id}/book`, {
     method: 'POST', json: { ...book, description: book.description || null },
@@ -63,7 +84,7 @@ export function PurchaseInvoicesPage() {
 
   return (
     <>
-      <ScreenHeader title="Hóa đơn đầu vào" screenId="purchase-invoices" help="hoa-don-dau-vao"
+      <ScreenHeader title={cfg.title} screenId={cfg.screenId} help={cfg.help}
         actions={editable && (
           <FileButton multiple accept=".xml,application/xml,text/xml" onChange={(f) => f.length && upload.mutate(f)}>
             {(props) => <Button leftSection={<IconUpload size={16} />} loading={upload.isPending} {...props}>Nhập file XML</Button>}
@@ -72,12 +93,12 @@ export function PurchaseInvoicesPage() {
       <ReportToolbar range={range} onChange={setRange}>
         <Select label="Trạng thái" placeholder="Tất cả" clearable w={170} value={status} onChange={setStatus}
           data={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))} />
-        <TextInput label="Tìm" placeholder="Số HĐ, người bán, MST" value={q} onChange={(e) => setQ(e.currentTarget.value)} w={220} />
+        <TextInput label="Tìm" placeholder={`Số HĐ, ${cfg.party.toLowerCase()}, MST`} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={220} />
       </ReportToolbar>
       <Table.ScrollContainer minWidth={1000}>
         <Table striped highlightOnHover>
           <Table.Thead>
-            <Table.Tr><Table.Th>Ngày HĐ</Table.Th><Table.Th>Ký hiệu</Table.Th><Table.Th>Số</Table.Th><Table.Th>Người bán</Table.Th><Table.Th>MST</Table.Th>
+            <Table.Tr><Table.Th>Ngày HĐ</Table.Th><Table.Th>Ký hiệu</Table.Th><Table.Th>Số</Table.Th><Table.Th>{cfg.party}</Table.Th><Table.Th>MST</Table.Th>
               <Table.Th ta="right">Tiền hàng</Table.Th><Table.Th ta="right">Thuế GTGT</Table.Th><Table.Th ta="right">Tổng</Table.Th><Table.Th>Trạng thái</Table.Th><Table.Th /></Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -85,7 +106,7 @@ export function PurchaseInvoicesPage() {
               <Table.Tr key={r.id}>
                 <Table.Td>{fmtDate(r.issueDate)}</Table.Td><Table.Td>{r.templateCode}{r.series}</Table.Td>
                 <Table.Td><Text component="button" c="teal" style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }} onClick={() => setOpenId(r.id)}>{r.number}</Text></Table.Td>
-                <Table.Td>{r.sellerName}{r.note && <Text size="xs" c="orange">{r.note}</Text>}</Table.Td><Table.Td>{r.sellerTaxCode}</Table.Td>
+                <Table.Td>{party(r).name}{r.note && <Text size="xs" c="orange">{r.note}</Text>}</Table.Td><Table.Td>{party(r).tax}</Table.Td>
                 <Table.Td ta="right">{fmtMoney(r.totalBeforeTax)}</Table.Td><Table.Td ta="right">{fmtMoney(r.totalTax)}</Table.Td><Table.Td ta="right">{fmtMoney(r.totalAmount)}</Table.Td>
                 <Table.Td>
                   <Badge variant="light" color={STATUS[r.status].color}>{STATUS[r.status].label}</Badge>
@@ -93,7 +114,7 @@ export function PurchaseInvoicesPage() {
                 </Table.Td>
                 <Table.Td>
                   {editable && r.status === 'New' && (
-                    <Button size="compact-xs" onClick={() => { setBooking(r); setBook({ ...book, postingDate: r.issueDate, description: '' }); }}>Hạch toán</Button>
+                    <Button size="compact-xs" onClick={() => { setBooking(r); setBook({ ...book, postingDate: r.issueDate, description: '', partnerId: null }); }}>Hạch toán</Button>
                   )}
                 </Table.Td>
               </Table.Tr>
@@ -104,7 +125,7 @@ export function PurchaseInvoicesPage() {
           </Table.Tfoot>
         </Table>
       </Table.ScrollContainer>
-      {data.length === 0 && <Text c="dimmed" ta="center" py="lg">Chưa có hóa đơn trong kỳ. Tải file XML từ email nhà cung cấp hoặc từ hoadondientu.gdt.gov.vn rồi bấm "Nhập file XML".</Text>}
+      {data.length === 0 && <Text c="dimmed" ta="center" py="lg">{cfg.empty}</Text>}
 
       <Modal opened={!!results} onClose={() => setResults(null)} title="Kết quả nhập hóa đơn" size="lg">
         <Stack gap="xs">
@@ -119,9 +140,11 @@ export function PurchaseInvoicesPage() {
 
       <Modal opened={!!booking} onClose={() => setBooking(null)} title={`Hạch toán hóa đơn ${booking?.series ?? ''}-${booking?.number ?? ''}`}>
         <Stack>
-          <Text size="sm">{booking?.sellerName}: tiền hàng {fmtMoney(booking?.totalBeforeTax)}, thuế {fmtMoney(booking?.totalTax)}. Phần mềm lập chứng từ mua hàng: Nợ TK dưới đây, Nợ 1331 / Có 331 (theo người bán).</Text>
-          <AccountSelect label="TK Nợ (chi phí, tài sản, hàng hóa)" value={book.mainAccount} onChange={(v) => setBook({ ...book, mainAccount: v })} required
-            description="Ví dụ 6427 dịch vụ mua ngoài, 6423 đồ dùng văn phòng, 242 chi phí chờ phân bổ, 211 TSCĐ hữu hình" />
+          <Text size="sm">{booking && party(booking).name}: tiền hàng {fmtMoney(booking?.totalBeforeTax)}, thuế {fmtMoney(booking?.totalTax)}. {cfg.bookText}</Text>
+          <AccountSelect label={cfg.accountLabel} value={book.mainAccount} onChange={(v) => setBook({ ...book, mainAccount: v })} required
+            description={cfg.accountHint} />
+          <PartnerSelect label={sale ? 'Khách hàng' : 'Nhà cung cấp'} value={book.partnerId} onChange={(v) => setBook({ ...book, partnerId: v })}
+            description={`Để trống: tự tìm hoặc tạo theo MST ${cfg.party.toLowerCase()} trên hóa đơn`} />
           <DatePickerInput label="Ngày hạch toán" valueFormat="DD/MM/YYYY" value={book.postingDate} onChange={(v) => setBook({ ...book, postingDate: v })} />
           <ProjectSelect label="Dự án" value={book.projectId} onChange={(v) => setBook({ ...book, projectId: v })} />
           <TextInput label="Diễn giải" placeholder="Tự sinh nếu để trống" value={book.description} onChange={(e) => setBook({ ...book, description: e.currentTarget.value })} />

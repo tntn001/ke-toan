@@ -33,7 +33,7 @@ public class InvoicesController(AppDbContext db, InvoiceService service) : Contr
         {
             var k = q.Trim().ToLower();
             query = query.Where(i => i.Number.Contains(k) || i.SellerName.ToLower().Contains(k) || i.SellerTaxCode.Contains(k)
-                                     || (i.BuyerName != null && i.BuyerName.ToLower().Contains(k)));
+                                     || (i.BuyerName != null && i.BuyerName.ToLower().Contains(k)) || (i.BuyerTaxCode != null && i.BuyerTaxCode.Contains(k)));
         }
         return await query.OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.Number)
             .Select(i => new InvoiceRow(i.Id, i.Direction, i.TemplateCode, i.Series, i.Number, i.IssueDate, i.SellerTaxCode, i.SellerName,
@@ -75,6 +75,11 @@ public class InvoicesController(AppDbContext db, InvoiceService service) : Contr
         }
         return results;
     }
+
+    /// <summary>Nhập tay hóa đơn đầu vào (từ OCR bản in, bản scan).</summary>
+    [HttpPost("manual")]
+    [Authorize(Policy = Permissions.EditAccounting)]
+    public Task<ImportResult> Manual(ManualInvoiceInput input, CancellationToken ct) => service.CreateManualAsync(input, ct);
 
     [HttpPost("{id:guid}/book")]
     [Authorize(Policy = Permissions.EditAccounting)]

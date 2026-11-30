@@ -97,4 +97,38 @@ public class InvoiceTests(TestApp app) : IClassFixture<TestApp>
         var tpl = await c.GetAsync("/api/opening-balances/template");
         Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", tpl.Content.Headers.ContentType!.MediaType);
     }
+
+    [Fact]
+    public async Task Import_and_book_sale_invoice()
+    {
+        var c = await app.LoginAsync();
+        var s = await c.GetFromJsonAsync<JsonElement>("/api/settings/company");
+        var settings = JsonSerializer.Deserialize<Dictionary<string, object?>>(s.GetRawText())!;
+        settings["taxCode"] = "0109999999";
+        (await c.PutAsJsonAsync("/api/settings/company", settings)).EnsureSuccessStatusCode();
+
+        // Công ty là người bán, khách hàng là người mua.
+        var r = await c.PostAsync("/api/invoices/import?direction=Sale", Files(("ban1.xml", EInvoiceXmlTests.Sample(seller: "0109999999", buyer: "0312345678", number: "88"))));
+        var res = await r.Content.ReadFromJsonAsync<JsonElement[]>();
+        Assert.True(res![0].GetProperty("ok").GetBoolean(), res[0].ToString());
+        Assert.Equal(0, res[0].GetProperty("warnings").EnumerateArray().Count(w => w.GetString()!.Contains("khác MST công ty")));
+        var id = res[0].GetProperty("invoiceId").GetGuid();
+        var list = await c.GetFromJsonAsync<JsonElement[]>("/api/invoices?direction=Sale&q=0312345678");
+        Assert.Single(list!);
+
+        r = await c.PostAsJsonAsync($"/api/invoices/{id}/book", new { mainAccount = "5111", post = true });
+        var vBody = await r.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(r.IsSuccessStatusCode, vBody.ToString());
+        var v = await c.GetFromJsonAsync<JsonElement>($"/api/vouchers/{vBody.GetProperty("id").GetGuid()}");
+        Assert.Equal("Sale", v.GetProperty("type").GetString());
+        var lines = v.GetProperty("lines").EnumerateArray().ToList();
+        Assert.All(lines, l => Assert.Equal("131", l.GetProperty("debitAccount").GetString()));
+        Assert.Equal(530000m, lines.Where(l => l.GetProperty("creditAccount").GetString() == "33311").Sum(l => l.GetProperty("amount").GetDecimal()));
+        var partner = (await c.GetFromJsonAsync<JsonElement[]>("/api/partners?q=0312345678"))!.Single();
+        Assert.Contains("Customer", partner.GetProperty("kinds").GetString());
+
+        var vat = await c.GetFromJsonAsync<JsonElement>("/api/vat/2026/4");
+        Assert.Equal(530000m, vat.GetProperty("outputTax").GetDecimal());
+        Assert.Single(vat.GetProperty("saleInvoices").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).Distinct());
+    }
 }

@@ -19,11 +19,13 @@ import { PeriodsPage } from './pages/settings/PeriodsPage';
 import { OpeningBalancesPage } from './pages/vouchers/OpeningBalancesPage';
 import { VoucherEditPage } from './pages/vouchers/VoucherEditPage';
 import { VoucherListPage } from './pages/vouchers/VoucherListPage';
-import { PurchaseInvoicesPage } from './pages/invoices/PurchaseInvoicesPage';
+import { PurchaseInvoicesPage, SalesInvoicesPage } from './pages/invoices/InvoicesPage';
 import { PartnerSummaryPage } from './pages/reports/PartnerSummaryPage';
 import { EmployeesPage } from './pages/payroll/EmployeesPage';
 import { LegalParamsPage } from './pages/payroll/LegalParamsPage';
 import { PayrollPage } from './pages/payroll/PayrollPage';
+import { LegalDocumentsPage } from './pages/legal/LegalDocumentsPage';
+import { OcrPage } from './pages/ocr/OcrPage';
 import { AssetsPage } from './pages/assets/AssetsPage';
 import { VatPage } from './pages/tax/VatPage';
 import { FinancialStatementsPage } from './pages/reports/FinancialStatementsPage';
@@ -40,10 +42,12 @@ export function App() {
         <Route path="chung-tu" element={<VoucherListPage />} />
         <Route path="chung-tu/:id" element={<VoucherEditPage key={location.pathname} />} />
         <Route path="hoa-don-dau-vao" element={<PurchaseInvoicesPage />} />
+        <Route path="hoa-don-ban-ra" element={<SalesInvoicesPage />} />
         <Route path="nhan-vien" element={<EmployeesPage />} />
         <Route path="bang-luong" element={<PayrollPage />} />
         <Route path="bang-luong/:id" element={<PayrollPage />} />
         <Route path="tham-so-phap-ly" element={<LegalParamsPage />} />
+        <Route path="nhan-dang-chung-tu" element={<OcrPage />} />
         <Route path="tai-san" element={<AssetsPage />} />
         <Route path="thue-gtgt" element={<VatPage />} />
         <Route path="bao-cao-tai-chinh" element={<FinancialStatementsPage />} />
@@ -60,6 +64,7 @@ export function App() {
         <Route path="nguoi-dung" element={<UsersPage />} />
         <Route path="nhat-ky" element={<AuditPage />} />
         <Route path="doi-mat-khau" element={<ChangePasswordPage />} />
+        <Route path="van-ban-phap-luat" element={<LegalDocumentsPage />} />
         <Route path="huong-dan" element={<HelpPage />} />
         <Route path="huong-dan/:slug" element={<HelpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
