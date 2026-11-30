@@ -18,8 +18,11 @@ builder.Services.AddDbContext<AppDbContext>((sp, o) =>
      .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<KeToan.Api.Accounting.VoucherService>();
+builder.Services.AddScoped<KeToan.Api.Accounting.VoucherImport>();
 builder.Services.Configure<KeToan.Api.Ocr.OcrOptions>(builder.Configuration.GetSection("Ocr"));
 builder.Services.AddSingleton<KeToan.Api.Ocr.OcrService>();
+builder.Services.Configure<KeToan.Api.Infrastructure.GoogleOptions>(builder.Configuration.GetSection("Google"));
+builder.Services.AddSingleton<KeToan.Api.Infrastructure.IGoogleSheets, KeToan.Api.Infrastructure.GoogleSheetsService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.LedgerService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.ClosingService>();
 builder.Services.AddScoped<KeToan.Api.Invoices.InvoiceService>();

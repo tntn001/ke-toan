@@ -29,3 +29,20 @@ Số chứng từ tự cấp theo loại và năm, ví dụ `PC2026-00001`.
 - Kỳ **đã khóa**: không sửa được; lập chứng từ điều chỉnh ở kỳ hiện tại.
 
 Mọi thao tác đều được ghi vào **Nhật ký thao tác**.
+
+## Nhập chứng từ hàng loạt
+
+Dùng khi chuyển dữ liệu từ bảng tính sang, hoặc có nhiều nghiệp vụ lặp lại. Bấm **Nhập hàng loạt**, tải **File mẫu**, điền rồi chọn file Excel hoặc dán đường dẫn Google Sheets.
+
+| Cột | Bắt buộc | Ghi chú |
+|---|---|---|
+| Ngày | Có | dd/mm/yyyy |
+| Loại | | NVK (mặc định), PT, PC, BC, BN, BH, MH |
+| Số CT gốc | | Các dòng liên tiếp cùng số gộp thành một chứng từ |
+| Diễn giải | Có | |
+| TK Nợ, TK Có | Có | Tài khoản chi tiết |
+| Số tiền | Có | VND |
+| Mã đối tượng Nợ / Có | | Bắt buộc với TK theo dõi đối tượng (131, 331, 334...) |
+| Mã dự án | | |
+
+Bấm **Kiểm tra** để xem lỗi theo dòng. Chỉ khi không còn lỗi mới bấm được **Tạo chứng từ nháp**; tất cả chứng từ được tạo cùng lúc ở trạng thái nháp, kiểm tra rồi ghi sổ.

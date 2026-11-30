@@ -30,8 +30,11 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       Storage__Root: /data/storage
       Backup__Root: /data/backups
+      # Google Sheets: đặt file khóa service account tại deploy/secrets/google-sa.json
+      Google__ServiceAccountKeyFile: /secrets/google-sa.json
     volumes:
       - appdata:/data
+      - ./secrets:/secrets:ro
     ports:
       - "5080:8080"
 

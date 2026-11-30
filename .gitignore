@@ -24,3 +24,8 @@ desktop/src-tauri/target/
 .vs/
 .idea/
 .vscode/
+
+# Khóa service account Google
+deploy/secrets/*
+!deploy/secrets/README.md
+*-sa.json

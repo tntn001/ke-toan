@@ -1,10 +1,10 @@
-import { Alert, Button, Group, SegmentedControl, Table } from '@mantine/core';
+import { Alert, Group, SegmentedControl, Table } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
-import { IconFileSpreadsheet } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
+import { ExportButtons } from '../../components/ExportButtons';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { fmtMoney, isoDate } from '../../lib/format';
 
@@ -25,7 +25,7 @@ export function FinancialStatementsPage() {
         <SegmentedControl value={tab} onChange={(v) => setTab(v as typeof tab)} data={[{ value: 'b02', label: 'Kết quả kinh doanh (B02)' }, { value: 'b01', label: 'Tình hình tài chính (B01)' }]} />
         {tab === 'b02' && <DatePickerInput label="Từ ngày" valueFormat="DD/MM/YYYY" value={from} onChange={(v) => v && setFrom(dayjs(v).toDate())} w={150} />}
         <DatePickerInput label={tab === 'b02' ? 'Đến ngày' : 'Tại ngày'} valueFormat="DD/MM/YYYY" value={to} onChange={(v) => v && setTo(dayjs(v).toDate())} w={150} />
-        <Button variant="light" leftSection={<IconFileSpreadsheet size={16} />} onClick={() => void download(`${url}&excel=true`, tab === 'b02' ? 'KetQuaKinhDoanh.xlsx' : 'TinhHinhTaiChinh.xlsx')}>Xuất Excel</Button>
+        <ExportButtons url={`${url}&excel=true`} fileName={tab === 'b02' ? 'KetQuaKinhDoanh.xlsx' : 'TinhHinhTaiChinh.xlsx'} />
       </Group>
       <Alert variant="light" color="yellow" mb="md">
         Số liệu lập tự động từ sổ, bố cục rút gọn theo mã số chỉ tiêu. Trước khi nộp báo cáo năm, đối chiếu với mẫu B01, B02 của Thông tư 99/2025/TT-BTC và kết chuyển lãi lỗ cuối năm.

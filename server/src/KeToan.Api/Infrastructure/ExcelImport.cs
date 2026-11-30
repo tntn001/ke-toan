@@ -19,24 +19,34 @@ public static class ExcelImport
             var used = ws.RangeUsed() ?? throw new DomainException("File Excel trống.");
             var lastCol = used.LastColumn().ColumnNumber();
             var lastRow = used.LastRow().RowNumber();
-            // Dòng tiêu đề: dòng đầu tiên (trong 20 dòng) chứa đủ các cột bắt buộc.
-            for (var r = 1; r <= Math.Min(20, lastRow); r++)
-            {
-                var headers = Enumerable.Range(1, lastCol).Select(c => Norm(ws.Cell(r, c).GetString())).ToList();
-                if (!requiredHeaders.All(h => headers.Contains(Norm(h)))) continue;
-                var rows = new List<(int, Dictionary<string, string>)>();
-                for (var rr = r + 1; rr <= lastRow; rr++)
-                {
-                    var cells = new Dictionary<string, string>();
-                    for (var c = 1; c <= lastCol; c++)
-                        if (headers[c - 1].Length > 0) cells[headers[c - 1]] = ws.Cell(rr, c).GetFormattedString().Trim();
-                    if (cells.Values.All(string.IsNullOrEmpty)) continue;
-                    rows.Add((rr, cells));
-                }
-                return new Sheet(headers, rows);
-            }
-            throw new DomainException($"Không tìm thấy dòng tiêu đề có các cột: {string.Join(", ", requiredHeaders)}.");
+            var grid = Enumerable.Range(1, lastRow).Select(r => Enumerable.Range(1, lastCol).Select(c => ws.Cell(r, c).GetFormattedString()).ToList()).ToList();
+            return FromGrid(grid, requiredHeaders);
         }
+    }
+
+    /// <summary>
+    /// Đọc bảng từ lưới ô (dòng 1 là phần tử 0): dòng tiêu đề là dòng đầu tiên trong 20 dòng chứa đủ cột bắt buộc.
+    /// Dùng chung cho file Excel và Google Sheets.
+    /// </summary>
+    public static Sheet FromGrid(IReadOnlyList<IReadOnlyList<string>> grid, params string[] requiredHeaders)
+    {
+        if (grid.Count == 0) throw new DomainException("Bảng trống.");
+        for (var r = 0; r < Math.Min(20, grid.Count); r++)
+        {
+            var headers = grid[r].Select(Norm).ToList();
+            if (!requiredHeaders.All(h => headers.Contains(Norm(h)))) continue;
+            var rows = new List<(int, Dictionary<string, string>)>();
+            for (var rr = r + 1; rr < grid.Count; rr++)
+            {
+                var cells = new Dictionary<string, string>();
+                for (var c = 0; c < headers.Count; c++)
+                    if (headers[c].Length > 0) cells[headers[c]] = (c < grid[rr].Count ? grid[rr][c] : "").Trim();
+                if (cells.Values.All(string.IsNullOrEmpty)) continue;
+                rows.Add((rr + 1, cells));
+            }
+            return new Sheet(headers, rows);
+        }
+        throw new DomainException($"Không tìm thấy dòng tiêu đề có các cột: {string.Join(", ", requiredHeaders)}.");
     }
 
     public static string Get(this Dictionary<string, string> row, string header) => row.GetValueOrDefault(Norm(header)) ?? "";

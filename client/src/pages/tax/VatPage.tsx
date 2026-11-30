@@ -1,10 +1,10 @@
 import { Alert, Anchor, Badge, Button, Card, Group, NumberInput, Select, SimpleGrid, Table, Tabs, Text, Title } from '@mantine/core';
-import { IconFileSpreadsheet } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { ExportButtons } from '../../components/ExportButtons';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useSave } from '../../hooks/useSave';
 import { fmtDate, fmtMoney } from '../../lib/format';
@@ -59,8 +59,8 @@ export function VatPage() {
       <Group mb="md" align="flex-end">
         <Select label="Quý" w={100} value={quarter} onChange={(v) => v && setQuarter(v)} data={['1', '2', '3', '4']} allowDeselect={false} />
         <NumberInput label="Năm" w={110} value={year} onChange={(v) => setYear(Number(v) || year)} />
-        <Button variant="light" leftSection={<IconFileSpreadsheet size={16} />} onClick={() => void download(base, `BangKeMuaVao_Q${quarter}_${year}.xlsx`)}>Bảng kê mua vào</Button>
-        <Button variant="light" leftSection={<IconFileSpreadsheet size={16} />} onClick={() => void download(`${base}?sales=true`, `BangKeBanRa_Q${quarter}_${year}.xlsx`)}>Bảng kê bán ra</Button>
+        <ExportButtons url={base} fileName={`BangKeMuaVao_Q${quarter}_${year}.xlsx`} label="Bảng kê mua vào" sheetsLabel="Mua vào → Sheets" />
+        <ExportButtons url={`${base}?sales=true`} fileName={`BangKeBanRa_Q${quarter}_${year}.xlsx`} label="Bảng kê bán ra" sheetsLabel="Bán ra → Sheets" />
       </Group>
       {s && (
         <>

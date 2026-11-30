@@ -2,7 +2,7 @@ import { Checkbox, Select, Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { ReportToolbar, monthRange } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { fmtMoney, isoDate } from '../../lib/format';
@@ -24,7 +24,7 @@ export function TrialBalancePage() {
   return (
     <>
       <ScreenHeader title="Bảng cân đối tài khoản" screenId="trial-balance" help="bao-cao-so-sach" />
-      <ReportToolbar range={range} onChange={setRange} onExcel={() => void download(`/api/reports/trial-balance?${qs}&excel=true`, 'BangCanDoiTaiKhoan.xlsx')}>
+      <ReportToolbar range={range} onChange={setRange} exportUrl={`/api/reports/trial-balance?${qs}&excel=true`} exportName="BangCanDoiTaiKhoan.xlsx">
         <Select label="Cấp TK" w={120} value={level} onChange={(v) => setLevel(v ?? 'all')} allowDeselect={false}
           data={[{ value: '1', label: 'Cấp 1' }, { value: '2', label: 'Đến cấp 2' }, { value: 'all', label: 'Tất cả' }]} />
         <Checkbox label="Ẩn TK không có số liệu" checked={hideZero} onChange={(e) => setHideZero(e.currentTarget.checked)} mb={8} />

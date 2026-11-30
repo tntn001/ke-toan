@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Menu, Pagination, Select, Table, Text, TextInput } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPlus, IconTableImport } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,10 +9,12 @@ import { ReportToolbar, monthRange } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { fmtDate, fmtMoney, isoDate } from '../../lib/format';
 import { VOUCHER_TYPES, type VoucherRow } from './types';
+import { VoucherImportModal } from './VoucherImportModal';
 
 const PAGE = 50;
 
 export function VoucherListPage() {
+  const [importing, setImporting] = useState(false);
   const { can } = useAuth();
   const nav = useNavigate();
   const [range, setRange] = useState(monthRange());
@@ -30,14 +32,16 @@ export function VoucherListPage() {
   return (
     <>
       <ScreenHeader title="Chứng từ kế toán" screenId="vouchers" help="chung-tu"
-        actions={can('accounting.edit') && (
+        actions={can('accounting.edit') && (<>
+          <Button variant="light" leftSection={<IconTableImport size={16} />} onClick={() => setImporting(true)}>Nhập hàng loạt</Button>
           <Menu position="bottom-end">
             <Menu.Target><Button leftSection={<IconPlus size={16} />}>Thêm chứng từ</Button></Menu.Target>
             <Menu.Dropdown>
               {VOUCHER_TYPES.map((t) => <Menu.Item key={t.value} onClick={() => nav(`/chung-tu/moi?loai=${t.value}`)}>{t.label}</Menu.Item>)}
             </Menu.Dropdown>
           </Menu>
-        )} />
+        </>)} />
+      <VoucherImportModal opened={importing} onClose={() => setImporting(false)} />
       <ReportToolbar range={range} onChange={(r) => { setRange(r); setPage(1); }}>
         <Select label="Loại" placeholder="Tất cả" clearable w={200} value={type} onChange={(v) => { setType(v); setPage(1); }}
           data={[...VOUCHER_TYPES, { value: 'Payroll', label: 'Hạch toán lương' }, { value: 'Depreciation', label: 'Khấu hao, phân bổ' }, { value: 'Closing', label: 'Kết chuyển cuối kỳ' }]} />

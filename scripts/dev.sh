@@ -9,6 +9,7 @@ export ASPNETCORE_URLS=http://localhost:5080
 export ConnectionStrings__Default="${CONNECTION_STRING:-Host=localhost;Database=ketoan;Username=ketoan;Password=${POSTGRES_PASSWORD:-ketoan_dev}}"
 export Jwt__Key="${JWT_KEY:?Đặt JWT_KEY trong .env}"
 export SEED_DEV_PASSWORD ADMIN_USERNAME ADMIN_PASSWORD
+export Google__ServiceAccountKeyFile="${GOOGLE_SA_KEY_FILE:-}"
 (cd "$ROOT/server" && dotnet run --project src/KeToan.Api --no-launch-profile) &
 API_PID=$!
 trap 'kill $API_PID 2>/dev/null' EXIT

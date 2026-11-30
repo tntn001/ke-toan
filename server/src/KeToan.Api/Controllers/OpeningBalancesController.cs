@@ -80,7 +80,19 @@ public class OpeningBalancesController(AppDbContext db) : ControllerBase
     public async Task<object> ParseExcel(IFormFile file, CancellationToken ct)
     {
         await using var stream = file.OpenReadStream();
-        var sheet = ExcelImport.Read(stream, "Số hiệu TK", "Dư Nợ", "Dư Có");
+        return await ParseAsync(ExcelImport.Read(stream, Required), ct);
+    }
+
+    /// <summary>Đọc số dư đầu kỳ từ Google Sheets (cùng cột với file mẫu Excel).</summary>
+    [HttpPost("parse-sheet")]
+    [Authorize(Policy = Permissions.EditAccounting)]
+    public async Task<object> ParseSheet(SheetRef input, [FromServices] IGoogleSheets sheets, CancellationToken ct) =>
+        await ParseAsync(ExcelImport.FromGrid(await sheets.ReadAsync(input.Spreadsheet, input.Range ?? "", ct), Required), ct);
+
+    private static readonly string[] Required = ["Số hiệu TK", "Dư Nợ", "Dư Có"];
+
+    private async Task<object> ParseAsync(ExcelImport.Sheet sheet, CancellationToken ct)
+    {
         var accounts = await db.Accounts.AsNoTracking().ToDictionaryAsync(a => a.Code, ct);
         var partners = await db.Partners.AsNoTracking().ToDictionaryAsync(p => p.Code, p => p.Id, ct);
         var projects = await db.Projects.AsNoTracking().ToDictionaryAsync(p => p.Code, p => p.Id, ct);

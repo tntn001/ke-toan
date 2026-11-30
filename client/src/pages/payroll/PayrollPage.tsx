@@ -1,13 +1,14 @@
 import { Alert, Badge, Button, Group, Modal, NumberInput, Stack, Switch, Table, Text, Tooltip } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { modals } from '@mantine/modals';
-import { IconAlertTriangle, IconFileSpreadsheet } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { MoneyInput } from '../../components/Pickers';
+import { ExportButtons } from '../../components/ExportButtons';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useSave } from '../../hooks/useSave';
 import { fmtMoney } from '../../lib/format';
@@ -55,7 +56,7 @@ export function PayrollPage() {
       <ScreenHeader title={run ? `Bảng lương tháng ${String(run.month).padStart(2, '0')}/${run.year}` : 'Bảng lương'} screenId="payroll" help="nhan-vien-luong"
         actions={<>
           {run && <Badge size="lg" variant="light" color={draft ? 'yellow' : 'green'}>{draft ? 'Chưa hạch toán' : 'Đã hạch toán'}</Badge>}
-          {run && <Button variant="light" leftSection={<IconFileSpreadsheet size={16} />} onClick={() => void download(`/api/payroll/${id}/excel`, 'BangLuong.xlsx')}>Xuất Excel</Button>}
+          {run && <ExportButtons url={`/api/payroll/${id}/excel`} fileName={`BangLuong_${run.year}${String(run.month).padStart(2, '0')}.xlsx`} />}
           {can('payroll.edit') && <Button variant={run ? 'default' : 'filled'} onClick={() => setCreating(true)}>Lập bảng lương</Button>}
         </>} />
 

@@ -1,3 +1,4 @@
+using KeToan.Api.Infrastructure;
 using KeToan.Api.Accounting;
 using KeToan.Api.Data;
 using KeToan.Domain.Accounting;
@@ -79,6 +80,33 @@ public class VouchersController(AppDbContext db, VoucherService service) : Contr
     [HttpPost("{id:guid}/unpost")]
     [Authorize(Policy = Permissions.PostVouchers)]
     public Task<Voucher> Unpost(Guid id, CancellationToken ct) => service.UnpostAsync(id, ct);
+
+    /// <summary>Nhập chứng từ hàng loạt từ file Excel. commit=false: chỉ kiểm tra, không lưu.</summary>
+    [HttpPost("import-excel")]
+    [Authorize(Policy = Permissions.EditAccounting)]
+    public async Task<VoucherImportResult> ImportExcel(IFormFile file, [FromQuery] bool commit, [FromServices] VoucherImport import, CancellationToken ct)
+    {
+        await using var s = file.OpenReadStream();
+        return await import.RunAsync(ExcelImport.Read(s, VoucherImport.Required), commit, ct);
+    }
+
+    /// <summary>Nhập chứng từ hàng loạt từ Google Sheets.</summary>
+    [HttpPost("import-sheet")]
+    [Authorize(Policy = Permissions.EditAccounting)]
+    public async Task<VoucherImportResult> ImportSheet(SheetRef input, [FromQuery] bool commit, [FromServices] VoucherImport import, [FromServices] IGoogleSheets sheets, CancellationToken ct) =>
+        await import.RunAsync(ExcelImport.FromGrid(await sheets.ReadAsync(input.Spreadsheet, input.Range ?? "", ct), VoucherImport.Required), commit, ct);
+
+    /// <summary>File mẫu nhập chứng từ.</summary>
+    [HttpGet("import-template")]
+    [Authorize(Policy = Permissions.ViewAccounting)]
+    public IActionResult ImportTemplate() => ExcelExport.File("MauNhapChungTu.xlsx", "MẪU NHẬP CHỨNG TỪ",
+        "Mỗi dòng một định khoản. Các dòng liên tiếp cùng Số CT gốc gộp thành một chứng từ. Loại: NVK, PT, PC, BC, BN, BH, MH.",
+        new[] { new[] { "05/01/2026", "PC", "PC-001", "Mua văn phòng phẩm", "6423", "1111", "350000", "", "", "" },
+                new[] { "06/01/2026", "BC", "", "Khách hàng thanh toán", "1121", "131", "15000000", "", "KH001", "" } },
+        Col(0, "Ngày", 12), Col(1, "Loại", 7), Col(2, "Số CT gốc", 12), Col(3, "Diễn giải", 36), Col(4, "TK Nợ", 9), Col(5, "TK Có", 9), Col(6, "Số tiền", 16),
+        Col(7, "Mã đối tượng Nợ", 16), Col(8, "Mã đối tượng Có", 16), Col(9, "Mã dự án", 12));
+
+    private static ExcelColumn<string[]> Col(int i, string h, double w) => new(h, r => i == 6 && decimal.TryParse(r[i], out var d) ? d : r[i], i == 6, w);
 
     [HttpGet("types")]
     [Authorize(Policy = Permissions.ViewAccounting)]

@@ -2,7 +2,7 @@ import { Select, Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { ReportToolbar, monthRange } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useAccounts } from '../../hooks/catalog';
@@ -26,7 +26,7 @@ export function PartnerSummaryPage() {
   return (
     <>
       <ScreenHeader title="Tổng hợp công nợ" screenId="partner-summary" help="cong-no" />
-      <ReportToolbar range={range} onChange={setRange} onExcel={() => void download(`/api/reports/partner-summary?${qs}&excel=true`, 'TongHopCongNo.xlsx')}>
+      <ReportToolbar range={range} onChange={setRange} exportUrl={`/api/reports/partner-summary?${qs}&excel=true`} exportName="TongHopCongNo.xlsx">
         <Select label="Tài khoản" w={320} data={options} value={account} onChange={(v) => v && setAccount(v)} allowDeselect={false} searchable />
       </ReportToolbar>
       <Table.ScrollContainer minWidth={1100}>

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, download } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { AccountSelect, MoneyInput, PartnerSelect, ProjectSelect } from '../../components/Pickers';
+import { SheetImportButton } from '../../components/ExportButtons';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useAccounts } from '../../hooks/catalog';
 import { useSave } from '../../hooks/useSave';
@@ -36,6 +37,9 @@ export function OpeningBalancesPage() {
     fd.append('file', file);
     return api<{ rows: Row[]; errors: string[] }>('/api/opening-balances/parse-excel', { method: 'POST', body: fd });
   }, { success: false, onSuccess: (r) => { setRows(r.rows.length ? r.rows : rows); setImportErrors(r.errors); } });
+  const parseSheet = useSave(({ spreadsheet, range }: { spreadsheet: string; range: string }) =>
+    api<{ rows: Row[]; errors: string[] }>('/api/opening-balances/parse-sheet', { method: 'POST', json: { spreadsheet, range } }),
+  { success: false, onSuccess: (r) => { setRows(r.rows.length ? r.rows : rows); setImportErrors(r.errors); } });
 
   return (
     <>
@@ -45,6 +49,8 @@ export function OpeningBalancesPage() {
           <FileButton accept=".xlsx" onChange={(f) => f && parse.mutate(f)}>
             {(props) => <Button variant="light" leftSection={<IconUpload size={16} />} loading={parse.isPending} {...props}>Nhập từ Excel</Button>}
           </FileButton>
+          <SheetImportButton loading={parseSheet.isPending} onImport={(spreadsheet, range) => parseSheet.mutateAsync({ spreadsheet, range })}
+            hint="Sheet có dòng tiêu đề giống file mẫu: Số hiệu TK, Mã đối tượng, Mã dự án, Dư Nợ, Dư Có." />
           <Button onClick={() => save.mutate()} loading={save.isPending}>Lưu</Button>
         </>} />
       {importErrors.length > 0 && (

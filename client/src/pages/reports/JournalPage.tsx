@@ -2,7 +2,7 @@ import { Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { ReportToolbar, monthRange } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { fmtDate, fmtMoney, isoDate } from '../../lib/format';
@@ -17,7 +17,7 @@ export function JournalPage() {
   return (
     <>
       <ScreenHeader title="Sổ Nhật ký chung" screenId="journal" help="bao-cao-so-sach" />
-      <ReportToolbar range={range} onChange={setRange} onExcel={() => void download(`/api/reports/journal?${qs}&excel=true`, 'NhatKyChung.xlsx')} />
+      <ReportToolbar range={range} onChange={setRange} exportUrl={`/api/reports/journal?${qs}&excel=true`} exportName="NhatKyChung.xlsx" />
       <Table.ScrollContainer minWidth={900}>
         <Table striped highlightOnHover withTableBorder>
           <Table.Thead>

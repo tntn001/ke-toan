@@ -2,7 +2,7 @@ import { Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, download } from '../../api/client';
+import { api } from '../../api/client';
 import { AccountSelect, PartnerSelect, ProjectSelect } from '../../components/Pickers';
 import { ReportToolbar, monthRange, type Range } from '../../components/ReportToolbar';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -38,7 +38,7 @@ export function LedgerPage() {
   return (
     <>
       <ScreenHeader title={account?.startsWith('111') ? 'Sổ quỹ tiền mặt' : account?.startsWith('112') ? 'Sổ tiền gửi ngân hàng' : 'Sổ chi tiết tài khoản'} screenId="ledger" help="bao-cao-so-sach" />
-      <ReportToolbar range={range} onChange={setRange} onExcel={account ? () => void download(`/api/reports/ledger?${params}&excel=true`, 'SoChiTiet.xlsx') : undefined}>
+      <ReportToolbar range={range} onChange={setRange} exportUrl={account ? `/api/reports/ledger?${params}&excel=true` : undefined} exportName={`SoChiTiet_${account}.xlsx`}>
         <AccountSelect all label="Tài khoản" w={260} value={account} onChange={(v) => update({ tk: v })} />
         <PartnerSelect label="Đối tượng" w={220} value={partnerId} onChange={(v) => update({ dt: v })} />
         <ProjectSelect label="Dự án" w={200} value={projectId} onChange={(v) => update({ da: v })} />
