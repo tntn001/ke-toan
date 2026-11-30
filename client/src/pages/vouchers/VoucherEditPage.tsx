@@ -48,7 +48,7 @@ export function VoucherEditPage() {
   }, [existing]);
 
   const posted = existing?.status === 'Posted';
-  const readOnly = posted || !can('accounting.edit') || existing?.type === 'Closing';
+  const readOnly = posted || !can('accounting.edit') || existing?.type === 'Closing' || !!existing?.sourceType;
   const total = lines.reduce((s, l) => s + (Number(l.amount) || 0), 0);
   const setLine = (i: number, patch: Partial<VoucherLine>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const needsPartner = (code: string | null) => !!code && !!acc.get(code)?.trackPartner;
@@ -101,7 +101,7 @@ export function VoucherEditPage() {
         </>} />
       <Paper withBorder p="md" mb="md">
         <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }}>
-          <Select label="Loại chứng từ" data={VOUCHER_TYPES} value={h.type} disabled={!isNew} allowDeselect={false} onChange={(v) => setH({ ...h, type: v ?? 'General' })} />
+          <Select label="Loại chứng từ" data={VOUCHER_TYPES.some((t) => t.value === h.type) ? VOUCHER_TYPES : [...VOUCHER_TYPES, { value: h.type, label: typeLabel(h.type) }]} value={h.type} disabled={!isNew} allowDeselect={false} onChange={(v) => setH({ ...h, type: v ?? 'General' })} />
           <DatePickerInput label="Ngày hạch toán" valueFormat="DD/MM/YYYY" value={h.postingDate} disabled={readOnly}
             onChange={(v) => v && setH({ ...h, postingDate: v, documentDate: h.documentDate === h.postingDate ? v : h.documentDate })} />
           <DatePickerInput label="Ngày chứng từ" valueFormat="DD/MM/YYYY" value={h.documentDate} disabled={readOnly} onChange={(v) => v && setH({ ...h, documentDate: v })} />
@@ -163,7 +163,7 @@ export function VoucherEditPage() {
       </Table.ScrollContainer>
 
       {posted && <Alert mt="md" color="green" variant="light">Ghi sổ lúc {fmtDateTime(existing?.postedAt)}. Muốn sửa phải bỏ ghi sổ (chỉ khi kỳ chưa khóa); kỳ đã khóa thì lập chứng từ điều chỉnh.</Alert>}
-      {existing?.type === 'Closing' && <Alert mt="md" variant="light">Chứng từ kết chuyển do phần mềm sinh. Muốn làm lại, bỏ ghi sổ và xóa rồi chạy kết chuyển lại.</Alert>}
+      {existing?.sourceType && <Alert mt="md" variant="light">Chứng từ do phần mềm sinh từ {existing.sourceType === 'Invoice' ? 'hóa đơn' : existing.sourceType === 'PayrollRun' ? 'bảng lương' : 'kết chuyển cuối kỳ'}. Muốn sửa: bỏ ghi sổ, xóa chứng từ, sửa ở nguồn rồi lập lại.</Alert>}
 
       <Group justify="space-between" mt="md">
         <Group>
@@ -173,7 +173,7 @@ export function VoucherEditPage() {
           {!readOnly && <Button variant="default" onClick={() => save.mutate(false)} loading={save.isPending}>Lưu nháp</Button>}
           {!readOnly && can('accounting.post') && <Button onClick={() => save.mutate(true)} loading={save.isPending}>Lưu và ghi sổ</Button>}
           {!isNew && posted && can('accounting.post') && <Button variant="light" color="orange" onClick={() => unpost.mutate()} loading={unpost.isPending}>Bỏ ghi sổ</Button>}
-          {!isNew && !posted && existing?.type === 'Closing' && can('accounting.post') && <Button onClick={() => post.mutate()} loading={post.isPending}>Ghi sổ</Button>}
+          {!isNew && !posted && (existing?.type === 'Closing' || !!existing?.sourceType) && can('accounting.post') && <Button onClick={() => post.mutate()} loading={post.isPending}>Ghi sổ</Button>}
         </Group>
       </Group>
       {isNew && <Text size="xs" c="dimmed" mt="xs">Kỳ {dayjs(h.postingDate).format('MM/YYYY')}. Số chứng từ được cấp khi lưu.</Text>}

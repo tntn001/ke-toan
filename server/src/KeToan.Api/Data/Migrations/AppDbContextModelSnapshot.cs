@@ -742,6 +742,371 @@ namespace KeToan.Api.Data.Migrations
                     b.ToTable("invoice_lines", (string)null);
                 });
 
+            modelBuilder.Entity("KeToan.Domain.Payroll.Employee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BankAccount")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("BaseSalary")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<DateOnly?>("BirthDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ContractNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Dependents")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ExpenseAccount")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("IdNumber")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("InsuranceSalary")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("NonTaxableAllowance")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("PartnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PayableAccount")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PitMethod")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("SocialInsurance")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SocialInsuranceNo")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("TaxableAllowance")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool?>("Unemployment")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("employees", (string)null);
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Payroll.LegalParameter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key", "EffectiveFrom")
+                        .IsUnique();
+
+                    b.ToTable("legal_parameters", (string)null);
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Payroll.PayrollLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AssessableIncome")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("BaseSalary")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("Bonus")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("Dependents")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("EeHealth")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("EeSocial")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("EeUnemployment")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("EmployeeCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ErHealth")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("ErSocial")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("ErUnemployment")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("ErUnionFee")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("ExpenseAccount")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("FamilyDeduction")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("Gross")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("InsuranceBase")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("InsuranceSalary")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("NetPay")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("NonTaxableAllowance")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("OtherDeduction")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<Guid?>("PartnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PayableAccount")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PayrollRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Pit")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("PitMethod")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Salary")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("SocialInsurance")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("TaxableAllowance")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("TaxableIncome")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("Unemployment")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("UnemploymentBase")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("Warnings")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("WorkDays")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayrollRunId");
+
+                    b.ToTable("payroll_lines", (string)null);
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Payroll.PayrollRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ParamsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("StandardDays")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("VoucherId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("payroll_runs", (string)null);
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Payroll.PitBracket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("UpTo")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EffectiveFrom", "Level")
+                        .IsUnique();
+
+                    b.ToTable("pit_brackets", (string)null);
+                });
+
             modelBuilder.Entity("KeToan.Domain.Accounting.OpeningBalance", b =>
                 {
                     b.HasOne("KeToan.Domain.Accounting.Account", null)
@@ -815,12 +1180,26 @@ namespace KeToan.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("KeToan.Domain.Payroll.PayrollLine", b =>
+                {
+                    b.HasOne("KeToan.Domain.Payroll.PayrollRun", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("PayrollRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("KeToan.Domain.Accounting.Voucher", b =>
                 {
                     b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("KeToan.Domain.Invoices.Invoice", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Payroll.PayrollRun", b =>
                 {
                     b.Navigation("Lines");
                 });

@@ -67,6 +67,11 @@ public class VoucherService(AppDbContext db, ICurrentUser user, TimeProvider clo
             inv.VoucherId = null;
             inv.Status = Domain.Invoices.InvoiceStatus.New;
         }
+        if (v.SourceType == "PayrollRun" && v.SourceId is { } rid && await db.PayrollRuns.FindAsync([rid], ct) is { } run)
+        {
+            run.VoucherId = null;
+            run.Status = Domain.Payroll.PayrollStatus.Draft;
+        }
         db.Vouchers.Remove(v);
         await db.SaveChangesAsync(ct);
     }

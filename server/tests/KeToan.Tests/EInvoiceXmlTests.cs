@@ -80,4 +80,29 @@ public class EInvoiceXmlTests
         Assert.Throws<DomainException>(() => EInvoiceXml.Parse("<root/>"));
         Assert.Throws<DomainException>(() => EInvoiceXml.Parse("not xml"));
     }
+
+    /// <summary>
+    /// Cấu trúc theo hóa đơn thật người dùng cung cấp (PBan 2.1.0, gốc là HDon, có DSCKS), đã ẩn danh:
+    /// nhiều dòng 8% không có tiền thuế từng dòng, chỉ có tổng thuế ở LTSuat → phân bổ, tổng khớp.
+    /// </summary>
+    [Fact]
+    public void Allocates_rate_tax_across_lines_for_root_hdon()
+    {
+        const string xml = """
+            <HDon><DLHDon Id="x"><TTChung><PBan>2.1.0</PBan><KHMSHDon>1</KHMSHDon><KHHDon>C26TXX</KHHDon><SHDon>00000001</SHDon><NLap>2026-11-06</NLap><DVTTe>VND</DVTTe><TGia>1</TGia></TTChung>
+            <NDHDon><NBan><Ten>NCC A</Ten><MST>0300000001</MST></NBan><NMua><Ten>Cty B</Ten><MST>0300000002</MST></NMua>
+            <DSHHDVu>
+              <HHDVu><TChat>1</TChat><STT>1</STT><THHDVu>Giấy</THHDVu><SLuong>1</SLuong><DGia>61111</DGia><TLCKhau>0</TLCKhau><STCKhau>0</STCKhau><ThTien>61111</ThTien><TSuat>8%</TSuat></HHDVu>
+              <HHDVu><TChat>1</TChat><STT>2</STT><THHDVu>Bút</THHDVu><ThTien>6481</ThTien><TSuat>8%</TSuat></HHDVu>
+              <HHDVu><TChat>1</TChat><STT>3</STT><THHDVu>Kệ</THHDVu><ThTien>193519</ThTien><TSuat>8%</TSuat></HHDVu>
+            </DSHHDVu>
+            <TToan><THTTLTSuat><LTSuat><TSuat>8%</TSuat><ThTien>261111</ThTien><TThue>20889</TThue></LTSuat></THTTLTSuat><TgTCThue>261111</TgTCThue><TgTThue>20889</TgTThue><TgTTTBSo>282000</TgTTTBSo></TToan>
+            </NDHDon></DLHDon><MCCQT>M1</MCCQT><DSCKS><NBan/><CQT/></DSCKS></HDon>
+            """;
+        var inv = EInvoiceXml.Parse(xml);
+        Assert.Equal(3, inv.Lines.Count);
+        Assert.Equal(20889m, inv.Lines.Sum(l => l.VatAmount));
+        Assert.All(inv.Lines, l => Assert.True(l.VatAmount > 0));
+        Assert.Equal(282000m, inv.TotalAmount);
+    }
 }

@@ -21,6 +21,9 @@ import { VoucherEditPage } from './pages/vouchers/VoucherEditPage';
 import { VoucherListPage } from './pages/vouchers/VoucherListPage';
 import { PurchaseInvoicesPage } from './pages/invoices/PurchaseInvoicesPage';
 import { PartnerSummaryPage } from './pages/reports/PartnerSummaryPage';
+import { EmployeesPage } from './pages/payroll/EmployeesPage';
+import { LegalParamsPage } from './pages/payroll/LegalParamsPage';
+import { PayrollPage } from './pages/payroll/PayrollPage';
 
 export function App() {
   const { user, loading } = useAuth();
@@ -34,6 +37,10 @@ export function App() {
         <Route path="chung-tu" element={<VoucherListPage />} />
         <Route path="chung-tu/:id" element={<VoucherEditPage key={location.pathname} />} />
         <Route path="hoa-don-dau-vao" element={<PurchaseInvoicesPage />} />
+        <Route path="nhan-vien" element={<EmployeesPage />} />
+        <Route path="bang-luong" element={<PayrollPage />} />
+        <Route path="bang-luong/:id" element={<PayrollPage />} />
+        <Route path="tham-so-phap-ly" element={<LegalParamsPage />} />
         <Route path="cong-no" element={<PartnerSummaryPage />} />
         <Route path="so-du-dau-ky" element={<OpeningBalancesPage />} />
         <Route path="bang-can-doi-tai-khoan" element={<TrialBalancePage />} />

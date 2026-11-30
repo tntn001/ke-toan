@@ -21,6 +21,7 @@ builder.Services.AddScoped<KeToan.Api.Accounting.VoucherService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.LedgerService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.ClosingService>();
 builder.Services.AddScoped<KeToan.Api.Invoices.InvoiceService>();
+builder.Services.AddScoped<KeToan.Api.Payroll.PayrollService>();
 builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(o =>
@@ -48,6 +49,7 @@ if (config.GetValue("Database:MigrateOnStartup", true))
     await db.Database.MigrateAsync();
     await Seeder.SeedAsync(scope.ServiceProvider, app.Environment, config, app.Logger);
     await KeToan.Api.Accounting.AccountSeeder.SeedAsync(db);
+    await KeToan.Api.Payroll.ParamSeeder.SeedAsync(db);
 }
 
 app.Run();

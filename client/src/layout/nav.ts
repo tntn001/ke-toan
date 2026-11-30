@@ -1,5 +1,5 @@
 import {
-  IconBook, IconBuilding, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
+  IconBook, IconBuilding, IconCalculator, IconGavel, IconId, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
   IconListTree, IconNotebook, IconScale, IconUsers, IconUsersGroup, IconWallet, type Icon,
 } from '@tabler/icons-react';
 
@@ -15,6 +15,14 @@ export const NAV: NavGroup[] = [
       { label: 'Hóa đơn đầu vào', to: '/hoa-don-dau-vao', icon: IconReceipt, perm: 'accounting.view' },
       { label: 'Số dư đầu kỳ', to: '/so-du-dau-ky', icon: IconWallet, perm: 'accounting.view' },
       { label: 'Kỳ kế toán, khóa sổ', to: '/khoa-so', icon: IconCalendarStats, perm: 'accounting.view' },
+    ],
+  },
+  {
+    label: 'Lương',
+    items: [
+      { label: 'Nhân viên, CTV', to: '/nhan-vien', icon: IconId, perm: 'payroll.view' },
+      { label: 'Bảng lương', to: '/bang-luong', icon: IconCalculator, perm: 'payroll.view' },
+      { label: 'Tham số pháp lý', to: '/tham-so-phap-ly', icon: IconGavel, perm: 'payroll.view' },
     ],
   },
   {
