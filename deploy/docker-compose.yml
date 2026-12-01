@@ -1,0 +1,43 @@
+# Chạy toàn bộ hệ thống: docker compose --env-file ../.env up -d   (từ thư mục deploy/)
+# Truy cập: http://localhost:5080
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ketoan
+      POSTGRES_USER: ketoan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ketoan -d ketoan"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Database=ketoan;Username=ketoan;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?Đặt JWT_KEY trong .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      Storage__Root: /data/storage
+      Backup__Root: /data/backups
+      # Google Sheets: đặt file khóa service account tại deploy/secrets/google-sa.json
+      Google__ServiceAccountKeyFile: /secrets/google-sa.json
+    volumes:
+      - appdata:/data
+      - ./secrets:/secrets:ro
+    ports:
+      - "5080:8080"
+
+volumes:
+  pgdata:
+  appdata:

@@ -1,0 +1,33 @@
+{
+  "note": "Tham số pháp lý ban đầu. verified=false: lấy từ bài tổng hợp hoặc trí nhớ, chưa đối chiếu văn bản gốc. Sửa/bổ sung ở màn hình Tham số pháp lý; seeder chỉ thêm dòng chưa có (theo key + ngày hiệu lực), không ghi đè.",
+  "parameters": [
+    { "key": "BASE_SALARY", "from": "2024-07-01", "value": 2340000, "source": "Nghị định 73/2024/NĐ-CP", "verified": true },
+    { "key": "BASE_SALARY", "from": "2026-07-01", "value": 2530000, "source": "Nghị định 161/2026/NĐ-CP", "verified": true, "note": "Mức 2.530.000 đồng theo LuatVietnam, Cổng TTĐT Hà Tĩnh; số hiệu nghị định theo Thư viện Pháp luật." },
+    { "key": "MIN_WAGE_R1", "from": "2026-01-01", "value": 5310000, "source": "Nghị định 293/2025/NĐ-CP", "verified": true },
+    { "key": "MIN_WAGE_R2", "from": "2026-01-01", "value": 4730000, "source": "Nghị định 293/2025/NĐ-CP", "verified": true },
+    { "key": "MIN_WAGE_R3", "from": "2026-01-01", "value": 4140000, "source": "Nghị định 293/2025/NĐ-CP", "verified": true },
+    { "key": "MIN_WAGE_R4", "from": "2026-01-01", "value": 3700000, "source": "Nghị định 293/2025/NĐ-CP", "verified": true },
+    { "key": "INS_CAP_MULT", "from": "2025-07-01", "value": 20, "source": "Luật BHXH 41/2024/QH15: trần = 20 lần mức tham chiếu (bằng lương cơ sở)", "verified": true },
+    { "key": "BHTN_CAP_MULT", "from": "2026-01-01", "value": 20, "source": "Luật Việc làm 74/2025/QH15: trần = 20 lần lương tối thiểu vùng", "verified": true },
+    { "key": "EE_BHXH", "from": "2025-07-01", "value": 8, "source": "Luật BHXH 41/2024/QH15", "verified": true },
+    { "key": "EE_BHYT", "from": "2025-07-01", "value": 1.5, "source": "Luật BHYT", "verified": true },
+    { "key": "EE_BHTN", "from": "2026-01-01", "value": 1, "source": "Luật Việc làm 74/2025/QH15", "verified": true },
+    { "key": "ER_BHXH", "from": "2025-07-01", "value": 17.5, "source": "Luật BHXH 41/2024/QH15: hưu trí–tử tuất 14%, ốm đau–thai sản 3%, TNLĐ–BNN 0,5%", "verified": true, "note": "Doanh nghiệp được chấp thuận mức TNLĐ–BNN 0,3% thì sửa thành 17,3." },
+    { "key": "ER_BHYT", "from": "2025-07-01", "value": 3, "source": "Luật BHYT", "verified": true },
+    { "key": "ER_BHTN", "from": "2026-01-01", "value": 1, "source": "Luật Việc làm 74/2025/QH15", "verified": true },
+    { "key": "ER_KPCD", "from": "2025-07-01", "value": 2, "source": "Luật Công đoàn 2024: kinh phí công đoàn 2% quỹ lương đóng BHXH", "verified": false, "note": "Chưa đối chiếu văn bản gốc. Đặt 0 nếu công ty không đóng kinh phí công đoàn." },
+    { "key": "INS_SKIP_UNPAID_DAYS", "from": "2025-07-01", "value": 14, "source": "Luật BHXH 41/2024/QH15: không làm việc, không hưởng lương từ 14 ngày làm việc trong tháng thì không đóng tháng đó", "verified": false },
+    { "key": "PIT_DEDUCT_SELF", "from": "2020-07-01", "value": 11000000, "source": "Nghị quyết 954/2020/UBTVQH14", "verified": true },
+    { "key": "PIT_DEDUCT_DEP", "from": "2020-07-01", "value": 4400000, "source": "Nghị quyết 954/2020/UBTVQH14", "verified": true },
+    { "key": "PIT_DEDUCT_SELF", "from": "2026-01-01", "value": 15500000, "source": "Nghị quyết 110/2025/UBTVQH15", "verified": false, "note": "Số tiền theo bản tin Forvis Mazars về Luật 109/2025/QH15; ngày áp dụng 01/01/2026 chưa đối chiếu văn bản gốc." },
+    { "key": "PIT_DEDUCT_DEP", "from": "2026-01-01", "value": 6200000, "source": "Nghị quyết 110/2025/UBTVQH15", "verified": false, "note": "Như trên." },
+    { "key": "PIT_FLAT_RATE", "from": "2013-09-01", "value": 10, "source": "Thông tư 111/2013/TT-BTC Điều 25: khấu trừ 10% thu nhập không thuộc HĐLĐ từ 3 tháng", "verified": false, "note": "Cần kiểm tra lại theo văn bản hướng dẫn Luật Thuế TNCN 109/2025/QH15." },
+    { "key": "PIT_FLAT_THRESHOLD", "from": "2013-09-01", "value": 2000000, "source": "Thông tư 111/2013/TT-BTC Điều 25: từ 2.000.000 đồng/lần", "verified": false, "note": "Như trên." }
+  ],
+  "pitBrackets": [
+    { "from": "2009-01-01", "source": "Luật Thuế TNCN 04/2007/QH12 (sửa đổi 2012)", "verified": true,
+      "levels": [[5000000, 5], [10000000, 10], [18000000, 15], [32000000, 20], [52000000, 25], [80000000, 30], [null, 35]] },
+    { "from": "2026-01-01", "source": "Luật Thuế TNCN 109/2025/QH15 (áp dụng cho thu nhập tiền lương cả kỳ tính thuế 2026)", "verified": false,
+      "levels": [[10000000, 5], [30000000, 10], [60000000, 20], [100000000, 30], [null, 35]] }
+  ]
+}

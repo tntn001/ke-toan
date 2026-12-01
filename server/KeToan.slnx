@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeToan.Api/KeToan.Api.csproj" />
+    <Project Path="src/KeToan.Domain/KeToan.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeToan.Tests/KeToan.Tests.csproj" />
+  </Folder>
+</Solution>

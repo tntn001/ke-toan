@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ke Toan Noi Bo",
+  "version": "1.0.0",
+  "identifier": "vn.ketoan.noibo",
+  "build": {
+    "frontendDist": "../../client/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": { "script": "npm run dev", "cwd": "../../client" },
+    "beforeBuildCommand": { "script": "npm run build", "cwd": "../../client" }
+  },
+  "app": {
+    "windows": [
+      { "title": "Kế toán nội bộ", "width": 1366, "height": 860, "minWidth": 1024, "minHeight": 640, "center": true }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.png"],
+    "windows": {
+      "nsis": { "languages": ["English"], "installMode": "currentUser" }
+    }
+  }
+}
