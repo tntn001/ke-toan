@@ -25,6 +25,8 @@ const PRESETS = [
     hint: 'Nợ 131 (Google, Apple, mạng quảng cáo) / Có 5112 (IAP) hoặc 5113 (quảng cáo), theo tỷ giá mua của ngân hàng tại ngày ghi nhận.' },
   { key: 'receive', label: 'Nhận tiền ngoại tệ về tài khoản', type: 'BankReceipt', debit: '1122', credit: '131', rate: 'buy' as const, partnerSide: 'credit' as const,
     hint: 'Nợ 1122 theo tỷ giá ngày nhận / Có 131 theo tỷ giá ghi sổ; chênh lệch tự vào 515 hoặc 635.' },
+  { key: 'receiveVnd', label: 'Nhận tiền ngoại tệ, ngân hàng quy đổi thẳng vào TK VND', type: 'BankReceipt', debit: '1121', credit: '131', rate: 'buy' as const, partnerSide: 'credit' as const,
+    hint: 'Dùng khi tiền USD về tài khoản VND và ngân hàng tự quy đổi. Nhập tỷ giá ngân hàng áp dụng (số VND thực nhận chia số USD). Nợ 1121 số VND thực nhận / Có 131 theo tỷ giá ghi sổ; chênh lệch vào 515/635.' },
   { key: 'sell', label: 'Bán ngoại tệ lấy VND', type: 'BankReceipt', debit: '1121', credit: '1122', rate: 'buy' as const, partnerSide: null,
     hint: 'Nhập tỷ giá ngân hàng mua thực tế. Nợ 1121 số VND thực nhận / Có 1122 theo tỷ giá ghi sổ; chênh lệch vào 515/635.' },
   { key: 'expense', label: 'Chi phí trả bằng ngoại tệ', type: 'BankPayment', debit: '6427', credit: '1122', rate: 'sell' as const, partnerSide: null,

@@ -17,6 +17,7 @@ Chọn mẫu nghiệp vụ, nhập ngày, số USD, tỷ giá, đối tượng. 
 |---|---|---|
 | Ghi nhận doanh thu store / quảng cáo | Nợ 131 (đối tượng Google, Apple...) / Có 5112 (bán ứng dụng, vật phẩm) hoặc 5113 (quảng cáo) | Tỷ giá giao dịch tại ngày ghi nhận |
 | Nhận tiền ngoại tệ về tài khoản | Nợ 1122 / Có 131 | Nợ theo tỷ giá giao dịch; Có theo tỷ giá ghi sổ của khoản phải thu |
+| Nhận tiền ngoại tệ, ngân hàng quy đổi thẳng vào TK VND | Nợ 1121 / Có 131 | Nợ theo số VND thực nhận (nhập tỷ giá ngân hàng áp dụng); Có theo tỷ giá ghi sổ của khoản phải thu |
 | Bán ngoại tệ lấy VND | Nợ 1121 / Có 1122 | Nợ theo tỷ giá ngân hàng mua thực tế; Có theo tỷ giá ghi sổ |
 | Chi phí trả bằng ngoại tệ | Nợ 6427 (hoặc TK chi phí khác) / Có 1122 | Theo tỷ giá ghi sổ của 1122 |
 | Trả nhà cung cấp nước ngoài | Nợ 331 / Có 1122 | Cả hai theo tỷ giá ghi sổ |
