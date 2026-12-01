@@ -51,6 +51,23 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
+// Lệnh khôi phục: dotnet KeToan.Api.dll reset-admin (đọc ADMIN_USERNAME, ADMIN_PASSWORD từ biến môi trường).
+if (args.Contains("reset-admin"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    try
+    {
+        Console.WriteLine(await Seeder.ResetAdminAsync(scope.ServiceProvider, config));
+        return 0;
+    }
+    catch (KeToan.Domain.Common.DomainException e)
+    {
+        Console.Error.WriteLine(e.Message);
+        return 1;
+    }
+}
+
 if (config.GetValue("Database:MigrateOnStartup", true))
 {
     using var scope = app.Services.CreateScope();
@@ -63,5 +80,6 @@ if (config.GetValue("Database:MigrateOnStartup", true))
 }
 
 app.Run();
+return 0;
 
 public partial class Program;
