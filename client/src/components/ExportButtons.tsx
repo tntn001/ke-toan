@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, Code, Group, Modal, Stack, Text, TextInput } fro
 import { IconBrandGoogleDrive, IconFileSpreadsheet } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, download } from '../api/client';
 import { useSave } from '../hooks/useSave';
 
@@ -16,7 +17,7 @@ export const useSheetsStatus = (enabled = true) => useQuery({ queryKey: ['sheets
 export function SheetsStatusNote({ status }: { status?: Status }) {
   if (!status) return null;
   if (!status.configured)
-    return <Alert color="yellow">{status.error} Xem hướng dẫn <Anchor href="/huong-dan/google-sheets">Google Sheets</Anchor>.</Alert>;
+    return <Alert color="yellow">{status.error} Xem hướng dẫn <Anchor component={Link} to="/huong-dan/google-sheets">Google Sheets</Anchor>.</Alert>;
   return <Text size="sm">Chia sẻ sheet cho <Code>{status.serviceAccountEmail}</Code> với quyền Người chỉnh sửa (Editor) trước khi xuất, nhập.</Text>;
 }
 

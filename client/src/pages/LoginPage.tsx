@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useState, type FormEvent } from 'react';
 import { getServerUrl, setServerUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { isDesktop } from '../lib/desktop';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -11,7 +12,7 @@ export function LoginPage() {
   const [server, setServer] = useState(getServerUrl());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showServer, { toggle }] = useDisclosure(false);
+  const [showServer, { toggle }] = useDisclosure(isDesktop());
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,7 +41,7 @@ export function LoginPage() {
             <Button type="submit" loading={busy}>Đăng nhập</Button>
             <Anchor size="xs" onClick={toggle} component="button" type="button">Cấu hình máy chủ</Anchor>
             <Collapse expanded={showServer}>
-              <TextInput label="Địa chỉ máy chủ" description="Để trống nếu dùng bản web trên cùng máy chủ. Ví dụ: http://localhost:5080"
+              <TextInput label="Địa chỉ máy chủ" description={isDesktop() ? 'Máy chủ cài cùng máy: http://localhost:5080. Máy chủ trong mạng nội bộ: http://<IP máy chủ>:5080' : 'Để trống nếu dùng bản web trên cùng máy chủ. Ví dụ: http://localhost:5080'}
                 value={server} onChange={(e) => setServer(e.currentTarget.value)} />
             </Collapse>
           </Stack>

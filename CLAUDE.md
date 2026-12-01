@@ -9,16 +9,19 @@ Kế hoạch tổng thể: tài liệu "Kế hoạch phần mềm kế toán SME
   - `src/KeToan.Api` — controller, `Data/AppDbContext` (partial, mỗi module thêm cấu hình trong file riêng), migration ở `Data/Migrations`.
   - `tests/KeToan.Tests` — xUnit; test tích hợp dùng `TestApp` (WebApplicationFactory + DB PostgreSQL tạm, tự xóa).
 - `client/` — React + TypeScript + Vite + Mantine 9 + TanStack Query. Bản web và bản Windows (Tauri, `desktop/`) dùng chung.
+- `desktop/` — vỏ Tauri 2 nạp `client/dist`; địa chỉ máy chủ nhập ở màn hình đăng nhập (mặc định http://localhost:5080). Liên kết ngoài mở bằng plugin opener.
 - `docs/huong-dan/*.md` — hướng dẫn sử dụng, client nhúng lúc build và hiển thị ở `/huong-dan/<slug>`.
 - `deploy/` — Dockerfile (API phục vụ luôn web client từ wwwroot) và docker-compose.
 
 ## Lệnh
 ```bash
 # Server
-cd server && dotnet build && dotnet test           # test cần PostgreSQL; KETOAN_TEST_PG để đổi kết nối
+cd server && dotnet build && dotnet test           # test cần PostgreSQL (KETOAN_TEST_PG) và tesseract-ocr-vie + poppler (KETOAN_SKIP_OCR=1 để bỏ qua)
 dotnet ef migrations add <Ten> -p src/KeToan.Api -o Data/Migrations   # cần ConnectionStrings__Default, Jwt__Key
 # Client
 cd client && npm run build && npm test
+# Bản Windows (Tauri 2; cần Rust; Linux cần libwebkit2gtk-4.1-dev)
+cd desktop && npm ci && npx tauri dev      # bộ cài NSIS: npx tauri build (CI job windows)
 # Chạy dev cả hai
 cp .env.example .env  # điền JWT_KEY, SEED_DEV_PASSWORD
 ./scripts/dev.sh
@@ -31,5 +34,5 @@ cp .env.example .env  # điền JWT_KEY, SEED_DEV_PASSWORD
 - Entity cần audit: implement `IAudited`; interceptor tự ghi `audit_logs`.
 - Lỗi nghiệp vụ: ném `DomainException` với thông điệp tiếng Việt.
 - Giao diện tiếng Việt. Mỗi màn hình dùng `ScreenHeader` với `screenId` riêng; thuật ngữ thêm vào `client/src/data/glossary.ts` gắn đúng `screens`.
-- Không commit bí mật: mật khẩu, JWT key, token Google, API key BKAV chỉ qua biến môi trường/.env. Tài khoản `dev_ketoan` chỉ seed ở Development từ `SEED_DEV_PASSWORD`.
+- Không commit bí mật: mật khẩu, JWT key, khóa service account Google (`deploy/secrets/`, `GOOGLE_SA_KEY_FILE`) chỉ qua biến môi trường/.env. Tài khoản `dev_ketoan` chỉ seed ở Development từ `SEED_DEV_PASSWORD`.
 - Chế độ kế toán: Thông tư 99/2025/TT-BTC. Thuế GTGT: phương pháp khấu trừ, kê khai theo quý.

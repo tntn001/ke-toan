@@ -13,8 +13,10 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
+import { installExternalLinkHandler } from './lib/desktop';
 
 dayjs.locale('vi');
+installExternalLinkHandler();
 const theme = createTheme({ primaryColor: 'teal', defaultRadius: 'sm' });
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 

@@ -23,7 +23,9 @@ const safeSet = (k: string, v: string | null) => {
 };
 
 /** Base URL of the API server. Empty = same origin (web build served by the API, or Vite proxy in dev). */
-export const getServerUrl = () => safeGet(SERVER_KEY) ?? (import.meta.env.VITE_API_URL ?? '');
+// Bản Windows (Tauri) không chạy cùng máy chủ với API: mặc định máy chủ cài cùng máy (http://localhost:5080).
+const DESKTOP_DEFAULT = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window ? 'http://localhost:5080' : '';
+export const getServerUrl = () => safeGet(SERVER_KEY) ?? (import.meta.env.VITE_API_URL || DESKTOP_DEFAULT);
 export const setServerUrl = (url: string) => safeSet(SERVER_KEY, url.replace(/\/+$/, '') || null);
 
 export const getTokens = (): Tokens | null => {
@@ -59,7 +61,12 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   let body = init.body;
   if (init.json !== undefined) { headers.set('content-type', 'application/json'); body = JSON.stringify(init.json); }
 
-  const res = await fetch(`${getServerUrl()}${path}`, { ...init, headers, body });
+  let res: Response;
+  try {
+    res = await fetch(`${getServerUrl()}${path}`, { ...init, headers, body });
+  } catch {
+    throw new ApiError(0, 'network', `Không kết nối được máy chủ${getServerUrl() ? ` ${getServerUrl()}` : ''}. Kiểm tra máy chủ đang chạy và địa chỉ ở màn hình đăng nhập.`);
+  }
   if (res.status === 401 && retry && t && !path.startsWith('/api/auth/login')) {
     if (await tryRefresh()) return api<T>(path, init, false);
     onAuthLost();
