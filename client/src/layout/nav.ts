@@ -1,5 +1,5 @@
 import {
-  IconBook, IconBuilding, IconFileExport, IconScan, IconLicense, IconDeviceDesktop, IconReceiptTax, IconReportMoney, IconCalculator, IconGavel, IconId, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
+  IconBook, IconBuilding, IconCurrencyDollar, IconFileExport, IconScan, IconLicense, IconDeviceDesktop, IconReceiptTax, IconReportMoney, IconCalculator, IconGavel, IconId, IconCash, IconBuildingBank, IconReceipt, IconUserDollar, IconCalendarStats, IconDashboard, IconFileInvoice, IconFolders, IconHistory, IconListDetails,
   IconListTree, IconNotebook, IconScale, IconUsers, IconUsersGroup, IconWallet, type Icon,
 } from '@tabler/icons-react';
 
@@ -15,6 +15,7 @@ export const NAV: NavGroup[] = [
       { label: 'Hóa đơn đầu vào', to: '/hoa-don-dau-vao', icon: IconReceipt, perm: 'accounting.view' },
       { label: 'Hóa đơn bán ra', to: '/hoa-don-ban-ra', icon: IconFileExport, perm: 'accounting.view' },
       { label: 'Nhận dạng chứng từ (OCR)', to: '/nhan-dang-chung-tu', icon: IconScan, perm: 'accounting.edit' },
+      { label: 'Ngoại tệ, doanh thu store', to: '/ngoai-te', icon: IconCurrencyDollar, perm: 'accounting.view' },
       { label: 'TSCĐ, chi phí trả trước', to: '/tai-san', icon: IconDeviceDesktop, perm: 'accounting.view' },
       { label: 'Thuế GTGT theo quý', to: '/thue-gtgt', icon: IconReceiptTax, perm: 'accounting.view' },
       { label: 'Số dư đầu kỳ', to: '/so-du-dau-ky', icon: IconWallet, perm: 'accounting.view' },

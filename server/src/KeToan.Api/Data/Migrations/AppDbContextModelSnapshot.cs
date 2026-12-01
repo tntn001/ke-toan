@@ -170,6 +170,10 @@ namespace KeToan.Api.Data.Migrations
                     b.Property<decimal?>("CreditFc")
                         .HasColumnType("numeric(19,4)");
 
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<decimal>("Debit")
                         .HasColumnType("numeric(19,4)");
 
@@ -571,6 +575,44 @@ namespace KeToan.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("depreciation_entries", (string)null);
+                });
+
+            modelBuilder.Entity("KeToan.Domain.Fx.ExchangeRate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("BuyRate")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("SellRate")
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Currency", "Date")
+                        .IsUnique();
+
+                    b.ToTable("exchange_rates", (string)null);
                 });
 
             modelBuilder.Entity("KeToan.Domain.Identity.AuditLog", b =>

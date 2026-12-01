@@ -19,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>((sp, o) =>
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<KeToan.Api.Accounting.VoucherService>();
 builder.Services.AddScoped<KeToan.Api.Accounting.VoucherImport>();
+builder.Services.AddScoped<KeToan.Api.Fx.FxService>();
 builder.Services.Configure<KeToan.Api.Ocr.OcrOptions>(builder.Configuration.GetSection("Ocr"));
 builder.Services.AddSingleton<KeToan.Api.Ocr.OcrService>();
 builder.Services.Configure<KeToan.Api.Infrastructure.GoogleOptions>(builder.Configuration.GetSection("Google"));

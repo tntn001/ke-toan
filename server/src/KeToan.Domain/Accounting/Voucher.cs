@@ -107,6 +107,7 @@ public class OpeningBalance : Entity, IAudited, IHasTimestamps
     public decimal Credit { get; set; }
     public decimal? DebitFc { get; set; }
     public decimal? CreditFc { get; set; }
+    public string? Currency { get; set; }                // loại nguyên tệ của số dư nguyên tệ (mặc định USD)
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

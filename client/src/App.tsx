@@ -26,6 +26,7 @@ import { LegalParamsPage } from './pages/payroll/LegalParamsPage';
 import { PayrollPage } from './pages/payroll/PayrollPage';
 import { LegalDocumentsPage } from './pages/legal/LegalDocumentsPage';
 import { OcrPage } from './pages/ocr/OcrPage';
+import { FxPage } from './pages/fx/FxPage';
 import { AssetsPage } from './pages/assets/AssetsPage';
 import { VatPage } from './pages/tax/VatPage';
 import { FinancialStatementsPage } from './pages/reports/FinancialStatementsPage';
@@ -48,6 +49,7 @@ export function App() {
         <Route path="bang-luong/:id" element={<PayrollPage />} />
         <Route path="tham-so-phap-ly" element={<LegalParamsPage />} />
         <Route path="nhan-dang-chung-tu" element={<OcrPage />} />
+        <Route path="ngoai-te" element={<FxPage />} />
         <Route path="tai-san" element={<AssetsPage />} />
         <Route path="thue-gtgt" element={<VatPage />} />
         <Route path="bao-cao-tai-chinh" element={<FinancialStatementsPage />} />

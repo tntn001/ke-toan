@@ -70,6 +70,7 @@ public partial class AppDbContext
         });
         b.Entity<OpeningBalance>(e =>
         {
+            e.Property(x => x.Currency).HasMaxLength(3);
             e.ToTable("opening_balances");
             e.HasIndex(x => new { x.AccountCode, x.PartnerId, x.ProjectId }).IsUnique().AreNullsDistinct(false);
             e.HasOne<Account>().WithMany().HasForeignKey(x => x.AccountCode).OnDelete(DeleteBehavior.Restrict);

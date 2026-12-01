@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KeToan.Api.Controllers;
 
-public record OpeningBalanceInput(string AccountCode, Guid? PartnerId, Guid? ProjectId, decimal Debit, decimal Credit, decimal? DebitFc, decimal? CreditFc);
+public record OpeningBalanceInput(string AccountCode, Guid? PartnerId, Guid? ProjectId, decimal Debit, decimal Credit, decimal? DebitFc = null, decimal? CreditFc = null, string? Currency = null);
 
 /// <summary>Số dư đầu kỳ tại ngày bắt đầu sử dụng phần mềm. Chỉ sửa được khi kỳ đầu tiên chưa khóa.</summary>
 [ApiController]
@@ -49,6 +49,7 @@ public class OpeningBalancesController(AppDbContext db) : ControllerBase
         {
             AccountCode = i.AccountCode, PartnerId = i.PartnerId, ProjectId = i.ProjectId,
             Debit = i.Debit, Credit = i.Credit, DebitFc = i.DebitFc, CreditFc = i.CreditFc,
+            Currency = (i.DebitFc ?? 0) != 0 || (i.CreditFc ?? 0) != 0 ? (string.IsNullOrWhiteSpace(i.Currency) ? "USD" : i.Currency.Trim().ToUpperInvariant()) : null,
         }));
         await db.SaveChangesAsync(ct);
         return new { totalDebit = totalDr, totalCredit = totalCr, balanced = totalDr == totalCr };

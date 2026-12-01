@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Button, FileButton, Group, List, Table, Text } from '@mantine/core';
+import { ActionIcon, Alert, Button, FileButton, Group, List, NumberInput, Table, Text } from '@mantine/core';
 import { IconDownload, IconPlus, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,8 +11,15 @@ import { useAccounts } from '../../hooks/catalog';
 import { useSave } from '../../hooks/useSave';
 import { fmtDate, fmtMoney } from '../../lib/format';
 
-type Row = { accountCode: string | null; partnerId: string | null; projectId: string | null; debit: number | string; credit: number | string };
-type Saved = { accountCode: string; partnerId: string | null; projectId: string | null; debit: number; credit: number };
+type Row = { accountCode: string | null; partnerId: string | null; projectId: string | null; debit: number | string; credit: number | string; fc?: number | string; currency?: string | null };
+type Saved = { accountCode: string; partnerId: string | null; projectId: string | null; debit: number; credit: number; debitFc: number | null; creditFc: number | null; currency: string | null };
+
+/** Số dư nguyên tệ đi cùng phía có số dư VND (TK gốc ngoại tệ, công nợ ngoại tệ). */
+const fcOf = (r: Row) => {
+  const fc = Number(r.fc) || 0;
+  if (!fc) return {};
+  return Number(r.credit) > 0 && !(Number(r.debit) > 0) ? { creditFc: fc, currency: r.currency ?? 'USD' } : { debitFc: fc, currency: r.currency ?? 'USD' };
+};
 
 export function OpeningBalancesPage() {
   const { can } = useAuth();
@@ -21,7 +28,7 @@ export function OpeningBalancesPage() {
   const { data } = useQuery({ queryKey: ['opening-balances'], queryFn: () => api<{ items: Saved[] }>('/api/opening-balances') });
   const { data: settings } = useQuery({ queryKey: ['company'], queryFn: () => api<{ startDate: string }>('/api/settings/company') });
   const [rows, setRows] = useState<Row[]>([]);
-  useEffect(() => { if (data) setRows(data.items.length ? data.items : [{ accountCode: null, partnerId: null, projectId: null, debit: '', credit: '' }]); }, [data]);
+  useEffect(() => { if (data) setRows(data.items.length ? data.items.map((x) => ({ ...x, fc: (x.debitFc || x.creditFc) ?? '' })) : [{ accountCode: null, partnerId: null, projectId: null, debit: '', credit: '' }]); }, [data]);
 
   const editable = can('accounting.edit');
   const set = (i: number, p: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...p } : r)));
@@ -29,7 +36,7 @@ export function OpeningBalancesPage() {
   const cr = rows.reduce((s, r) => s + (Number(r.credit) || 0), 0);
   const save = useSave(() => api('/api/opening-balances', {
     method: 'PUT',
-    json: rows.filter((r) => r.accountCode).map((r) => ({ accountCode: r.accountCode, partnerId: r.partnerId, projectId: r.projectId, debit: Number(r.debit) || 0, credit: Number(r.credit) || 0 })),
+    json: rows.filter((r) => r.accountCode).map((r) => ({ accountCode: r.accountCode, partnerId: r.partnerId, projectId: r.projectId, debit: Number(r.debit) || 0, credit: Number(r.credit) || 0, ...fcOf(r) })),
   }), { invalidate: [['opening-balances'], ['trial-balance']] });
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const parse = useSave(async (file: File) => {
@@ -61,7 +68,7 @@ export function OpeningBalancesPage() {
       <Text mb="sm">Số dư tại ngày bắt đầu sử dụng phần mềm: <b>{fmtDate(settings?.startDate)}</b> (đổi ở Thông tin đơn vị). Chỉ nhập TK loại 1–4, vào TK chi tiết; TK công nợ nhập theo từng đối tượng.</Text>
       <Table.ScrollContainer minWidth={900}>
         <Table withTableBorder withColumnBorders verticalSpacing={4}>
-          <Table.Thead><Table.Tr><Table.Th w={260}>Tài khoản</Table.Th><Table.Th>Đối tượng</Table.Th><Table.Th>Dự án</Table.Th><Table.Th w={170} ta="right">Dư Nợ</Table.Th><Table.Th w={170} ta="right">Dư Có</Table.Th><Table.Th w={40} /></Table.Tr></Table.Thead>
+          <Table.Thead><Table.Tr><Table.Th w={260}>Tài khoản</Table.Th><Table.Th>Đối tượng</Table.Th><Table.Th>Dự án</Table.Th><Table.Th w={170} ta="right">Dư Nợ</Table.Th><Table.Th w={170} ta="right">Dư Có</Table.Th><Table.Th w={130} ta="right">Nguyên tệ (USD)</Table.Th><Table.Th w={40} /></Table.Tr></Table.Thead>
           <Table.Tbody>
             {rows.map((r, i) => {
               const a = r.accountCode ? acc.get(r.accountCode) : undefined;
@@ -72,6 +79,7 @@ export function OpeningBalancesPage() {
                   <Table.Td>{a?.trackProject && <ProjectSelect size="xs" value={r.projectId} disabled={!editable} onChange={(v) => set(i, { projectId: v })} />}</Table.Td>
                   <Table.Td><MoneyInput size="xs" value={r.debit} disabled={!editable} onChange={(v) => set(i, { debit: v })} styles={{ input: { textAlign: 'right' } }} /></Table.Td>
                   <Table.Td><MoneyInput size="xs" value={r.credit} disabled={!editable} onChange={(v) => set(i, { credit: v })} styles={{ input: { textAlign: 'right' } }} /></Table.Td>
+                  <Table.Td>{a && (a.isForeignCurrency || a.trackPartner) && <NumberInput size="xs" hideControls decimalScale={2} thousandSeparator="." decimalSeparator="," value={r.fc ?? ''} disabled={!editable} onChange={(v) => set(i, { fc: v })} styles={{ input: { textAlign: 'right' } }} />}</Table.Td>
                   <Table.Td>{editable && <ActionIcon variant="subtle" color="red" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} aria-label="Xóa dòng"><IconTrash size={16} /></ActionIcon>}</Table.Td>
                 </Table.Tr>
               );
@@ -80,7 +88,7 @@ export function OpeningBalancesPage() {
           <Table.Tfoot>
             <Table.Tr fw={700}>
               <Table.Td colSpan={3}>{editable && <Button size="compact-sm" variant="subtle" leftSection={<IconPlus size={14} />} onClick={() => setRows((rs) => [...rs, { accountCode: null, partnerId: null, projectId: null, debit: '', credit: '' }])}>Thêm dòng</Button>}</Table.Td>
-              <Table.Td ta="right">{fmtMoney(dr)}</Table.Td><Table.Td ta="right">{fmtMoney(cr)}</Table.Td><Table.Td />
+              <Table.Td ta="right">{fmtMoney(dr)}</Table.Td><Table.Td ta="right">{fmtMoney(cr)}</Table.Td><Table.Td /><Table.Td />
             </Table.Tr>
           </Table.Tfoot>
         </Table>

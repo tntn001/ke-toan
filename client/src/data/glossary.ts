@@ -169,6 +169,20 @@ export const GLOSSARY: Term[] = [
     definition: 'Doanh thu bán hàng, cung cấp dịch vụ. Công ty mở chi tiết: 5111 dịch vụ, 5112 bán hàng trong ứng dụng (IAP), 5113 quảng cáo, 5118 khác.' },
   { term: 'Phải thu khách hàng (TK 131)', screens: ['sales-invoices'],
     definition: 'Số khách hàng còn nợ theo hóa đơn. Khi khách chuyển khoản: Báo Có, Nợ 1121 / Có 131.' },
+
+  // ---- Ngoại tệ
+  { term: 'Nguyên tệ', screens: ['fx', 'opening-balances'],
+    definition: 'Số tiền theo đơn vị ngoại tệ gốc (ví dụ USD), theo dõi song song với số tiền quy đổi ra VND.' },
+  { term: 'Tỷ giá giao dịch thực tế', screens: ['fx'],
+    definition: 'Tỷ giá dùng để quy đổi khi phát sinh nghiệp vụ: ghi nhận doanh thu, phải thu theo tỷ giá mua của ngân hàng; phải trả theo tỷ giá bán; mua bán ngoại tệ theo tỷ giá thực tế trên chứng từ ngân hàng.' },
+  { term: 'Tỷ giá ghi sổ (bình quân gia quyền)', screens: ['fx'],
+    definition: 'Tỷ giá đang ghi trên sổ của một khoản mục ngoại tệ: số dư VND chia số dư nguyên tệ. Dùng khi ghi giảm tiền, phải thu, phải trả bằng ngoại tệ.' },
+  { term: 'Chênh lệch tỷ giá đã thực hiện', screens: ['fx'],
+    definition: 'Chênh lệch giữa tỷ giá giao dịch và tỷ giá ghi sổ khi thu, chi, thanh toán bằng ngoại tệ. Lãi ghi Có 515, lỗ ghi Nợ 635.' },
+  { term: 'Đánh giá lại khoản mục tiền tệ (TK 413)', screens: ['fx'],
+    definition: 'Quy đổi lại số dư tiền, phải thu, phải trả có gốc ngoại tệ theo tỷ giá tại ngày lập báo cáo: tài sản theo tỷ giá mua, nợ phải trả theo tỷ giá bán. Chênh lệch ghi qua TK 413 rồi kết chuyển sang 515 hoặc 635.' },
+  { term: 'Doanh thu store (5112, 5113)', screens: ['fx'],
+    definition: 'Doanh thu bán ứng dụng, vật phẩm trong game qua Google Play, App Store (thường ghi 5112 hoặc 5113 tùy cách công ty phân loại) và doanh thu quảng cáo (5113). Ghi theo số thực nhận sau phí nền tảng hay theo tổng doanh thu là vấn đề chính sách kế toán, cần kế toán trưởng chốt.' },
 ];
 
 export const termsFor = (screenId: string) =>
